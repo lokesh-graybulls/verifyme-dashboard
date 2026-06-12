@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyMe Global — Bank Onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F4F6F1;
+    --surface:#FFFFFF;
+    --surface-2:#FBFCFA;
+    --surface-3:#F7F8F3;
+    --border:#E7EAE2;
+    --border-soft:#EEF1EA;
+    --border-strong:#D6DCD0;
+    --ink:#16211B;
+    --ink-2:#5B6B60;
+    --ink-3:#8C988E;
+    --ink-4:#B1BAB1;
+    --green-800:#0E5A36;
+    --green-700:#177045;
+    --green-600:#1B8A50;
+    --green-500:#27A862;
+    --green-300:#9DD7B5;
+    --green-100:#D7ECE0;
+    --green-50:#E8F5ED;
+    --lime:#C8F24F;
+    --lime-deep:#A9D838;
+    --amber:#B7791F;
+    --amber-bg:#FBF1DC;
+    --amber-line:#EBA92E;
+    --blue:#2D6CDF;
+    --blue-bg:#E9F0FD;
+    --rose:#C0413C;
+    --rose-bg:#FBEBEA;
+    --violet:#6D4FD0;
+    --violet-bg:#EFEAFB;
+    --shadow-sm:0 1px 2px rgba(20,40,25,.05), 0 1px 3px rgba(20,40,25,.04);
+    --shadow-md:0 6px 24px -10px rgba(20,40,25,.18), 0 2px 6px rgba(20,40,25,.05);
+    --radius:14px;
+    --radius-lg:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    font-size:15px;line-height:1.5;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+  .ico{width:18px;height:18px;flex-shrink:0;display:inline-block;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ============ TOP BAR ============ */
+  .ob-top{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:13px 28px;display:flex;align-items:center;gap:18px;
+    position:sticky;top:0;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;}
+  .brand .logo{
+    width:36px;height:36px;border-radius:10px;background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13.5px;letter-spacing:.5px;color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);flex-shrink:0;
+  }
+  .brand .b-name{font-weight:800;font-size:14.5px;letter-spacing:-.2px;line-height:1.15;}
+  .brand .b-sub{font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+
+  .top-tag{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 11px;border-radius:999px;
+    background:var(--surface-2);border:1px solid var(--border);
+    font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.2px;
+  }
+  .top-tag .blip{width:6px;height:6px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.18);}
+
+  .top-spacer{flex:1;}
+  .top-actions{display:flex;align-items:center;gap:8px;}
+  .top-help{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:7px 12px;border-radius:9px;text-decoration:none;
+    color:var(--ink-2);font-weight:600;font-size:13px;
+    border:1px solid transparent;
+  }
+  .top-help:hover{background:var(--surface-2);color:var(--ink);}
+  .top-help .ico{width:15px;height:15px;color:var(--ink-3);}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:700;font-size:14px;border-radius:11px;padding:10px 16px;
+    cursor:pointer;border:1px solid transparent;text-decoration:none;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s, border-color .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn .ico{width:16px;height:16px;}
+  .btn-primary{
+    background:linear-gradient(180deg,var(--green-500),var(--green-600));
+    color:#fff;box-shadow:0 2px 8px -1px rgba(27,138,80,.4), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{box-shadow:0 5px 16px -3px rgba(27,138,80,.5);}
+  .btn-primary[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none;}
+  .btn-dark{background:var(--ink);color:#fff;}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:var(--shadow-sm);}
+  .btn-ghost:hover{border-color:#d6dccf;background:var(--surface-2);}
+  .btn-quiet{background:transparent;color:var(--ink-2);font-weight:600;}
+  .btn-quiet:hover{color:var(--ink);background:var(--surface-2);}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px;}
+
+  /* ============ SHELL ============ */
+  .ob-shell{
+    display:grid;grid-template-columns:312px 1fr;
+    max-width:1280px;margin:0 auto;
+    min-height:calc(100vh - 63px);
+  }
+
+  /* ============ LEFT RAIL ============ */
+  .ob-rail{
+    padding:34px 26px 24px;
+    display:flex;flex-direction:column;gap:22px;
+    border-right:1px solid var(--border);
+    background:linear-gradient(180deg,#FBFCFA 0%, #F4F6F1 60%);
+  }
+  .rail-head .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--green-700);margin-bottom:8px;
+  }
+  .rail-head h1{
+    font-size:24px;font-weight:800;letter-spacing:-.6px;margin:0 0 8px;line-height:1.15;
+  }
+  .rail-head p{
+    margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.5;text-wrap:pretty;
+  }
+
+  .step-list{
+    list-style:none;margin:0;padding:0;
+    display:flex;flex-direction:column;gap:2px;position:relative;
+  }
+  .step-row{
+    position:relative;display:flex;gap:13px;padding:10px 10px;
+    border-radius:10px;cursor:pointer;text-decoration:none;color:inherit;
+    transition:background .15s;
+  }
+  .step-row:hover{background:rgba(255,255,255,.6);}
+  .step-row .stick{
+    position:absolute;left:24px;top:38px;width:2px;height:calc(100% - 22px);
+    background:var(--border);
+  }
+  .step-row:last-child .stick{display:none;}
+  .step-row.is-done .stick{background:var(--green-500);}
+  .step-row .num{
+    width:28px;height:28px;border-radius:50%;background:#fff;
+    border:1.5px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:12.5px;color:var(--ink-3);
+    z-index:1;flex-shrink:0;transition:.15s;
+  }
+  .step-row .num .ico{width:13px;height:13px;}
+  .step-row.is-done .num{background:var(--green-500);border-color:var(--green-500);color:#fff;}
+  .step-row.is-active .num{
+    background:#fff;border-color:var(--green-600);color:var(--green-700);
+    box-shadow:0 0 0 4px rgba(39,168,98,.13);
+  }
+  .step-row .s-body{flex:1;min-width:0;padding-top:2px;}
+  .step-row .s-title{
+    font-weight:700;font-size:14px;letter-spacing:-.1px;color:var(--ink-2);line-height:1.25;
+  }
+  .step-row.is-active .s-title{color:var(--ink);}
+  .step-row.is-done .s-title{color:var(--ink);}
+  .step-row .s-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.4;}
+  .step-row .s-stat{
+    font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    margin-top:5px;color:var(--ink-3);
+  }
+  .step-row.is-active .s-stat{color:var(--green-700);}
+  .step-row.is-done .s-stat{color:var(--green-700);}
+
+  .rail-help{
+    margin-top:auto;background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow-sm);
+  }
+  .rail-help .rh-row{display:flex;align-items:center;gap:10px;}
+  .rail-help .rh-ico{
+    width:36px;height:36px;border-radius:10px;flex-shrink:0;
+    background:var(--green-50);color:var(--green-600);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .rail-help .rh-title{font-weight:800;font-size:13.5px;letter-spacing:-.2px;}
+  .rail-help .rh-sub{font-size:11.5px;color:var(--ink-3);margin-top:1px;}
+  .rail-help .rh-link{
+    display:block;margin-top:10px;padding:8px 10px;border-radius:9px;
+    background:var(--surface-2);border:1px solid var(--border);
+    font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:none;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .rail-help .rh-link:hover{border-color:#d6dccf;background:#fff;}
+  .rail-help .rh-link .ico{width:14px;height:14px;color:var(--ink-3);}
+
+  /* ============ MAIN PANEL ============ */
+  .ob-main{
+    padding:34px 38px 120px;min-width:0;
+  }
+
+  .panel{display:none;animation:fade .25s ease;}
+  .panel.is-active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .panel-head{margin-bottom:22px;}
+  .panel-head .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--ink-3);margin-bottom:6px;
+  }
+  .panel-head h2{
+    font-size:28px;font-weight:800;letter-spacing:-.6px;margin:0 0 6px;line-height:1.15;
+  }
+  .panel-head p{
+    margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.5;max-width:62ch;text-wrap:pretty;
+  }
+
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);
+    padding:24px 26px;
+  }
+  .card + .card{margin-top:16px;}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;}
+  .card-head .ch-title{font-weight:800;font-size:16px;letter-spacing:-.2px;}
+  .card-head .ch-sub{font-size:12.5px;color:var(--ink-3);font-weight:500;margin-top:2px;}
+  .card-head .ch-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--green-50);color:var(--green-700);
+    border:1px solid #CFE9D6;border-radius:999px;
+    font-size:11.5px;font-weight:700;padding:4px 10px;letter-spacing:.2px;
+  }
+  .card-head .ch-tag .ico{width:13px;height:13px;}
+
+  /* ============ FORM ============ */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;}
+  .form-grid.cols-1{grid-template-columns:1fr;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.col-2{grid-column:span 2;}
+  .field label{
+    font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:.1px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .field label .req{color:var(--rose);font-weight:800;}
+  .field label .hint{font-size:11px;color:var(--ink-3);font-weight:500;margin-left:auto;}
+  .input, .select, .textarea{
+    width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:10px;padding:11px 13px;outline:0;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .input:hover, .select:hover, .textarea:hover{border-color:var(--border-strong);}
+  .input:focus, .select:focus, .textarea:focus{
+    background:#fff;border-color:var(--green-500);
+    box-shadow:0 0 0 4px rgba(39,168,98,.13);
+  }
+  .input::placeholder, .textarea::placeholder{color:var(--ink-4);}
+  .textarea{min-height:88px;resize:vertical;line-height:1.5;}
+
+  .input-prefix{
+    display:flex;align-items:stretch;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+    overflow:hidden;transition:border-color .15s, box-shadow .15s;
+  }
+  .input-prefix:focus-within{
+    background:#fff;border-color:var(--green-500);
+    box-shadow:0 0 0 4px rgba(39,168,98,.13);
+  }
+  .input-prefix .pf{
+    display:flex;align-items:center;padding:0 12px;
+    color:var(--ink-3);font-size:13px;font-weight:600;
+    border-right:1px solid var(--border);background:#F0F2EC;
+  }
+  .input-prefix input{
+    flex:1;border:0;background:transparent;outline:0;
+    font-family:inherit;font-size:14px;color:var(--ink);padding:11px 13px;
+  }
+  .input-prefix input::placeholder{color:var(--ink-4);}
+
+  .field .desc{font-size:11.5px;color:var(--ink-3);line-height:1.4;}
+
+  /* radio / option cards */
+  .opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .opt-grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  .opt-grid.cols-4{grid-template-columns:repeat(4,1fr);}
+  .opt{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 13px;border:1px solid var(--border);
+    background:var(--surface-2);border-radius:11px;
+    cursor:pointer;transition:.15s;position:relative;
+  }
+  .opt:hover{border-color:var(--border-strong);background:#fff;}
+  .opt .o-ico{
+    width:32px;height:32px;border-radius:9px;flex-shrink:0;
+    background:#fff;border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-2);
+  }
+  .opt .o-ico .ico{width:16px;height:16px;}
+  .opt .o-title{font-weight:700;font-size:13.5px;line-height:1.2;letter-spacing:-.1px;}
+  .opt .o-sub{font-size:11.5px;color:var(--ink-3);margin-top:1px;line-height:1.3;}
+  .opt input{position:absolute;opacity:0;pointer-events:none;}
+  .opt.is-checked{
+    border-color:var(--green-600);background:#F1F9F3;
+    box-shadow:0 0 0 3px rgba(39,168,98,.12);
+  }
+  .opt.is-checked .o-ico{background:var(--green-50);border-color:#CFE9D6;color:var(--green-600);}
+  .opt .o-body{flex:1;min-width:0;}
+  .opt .o-check{
+    width:18px;height:18px;border-radius:50%;
+    border:1.5px solid var(--border-strong);background:#fff;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+  }
+  .opt .o-check .ico{width:11px;height:11px;}
+  .opt.is-checked .o-check{background:var(--green-600);border-color:var(--green-600);}
+
+  /* chips */
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 12px;border-radius:999px;
+    background:var(--surface-2);border:1px solid var(--border);
+    color:var(--ink-2);font-weight:600;font-size:13px;cursor:pointer;
+    transition:.15s;
+  }
+  .chip:hover{border-color:var(--border-strong);background:#fff;}
+  .chip .ico{width:13px;height:13px;}
+  .chip.is-on{
+    background:var(--green-50);border-color:#CFE9D6;color:var(--green-700);font-weight:700;
+  }
+  .chip.is-on .dot{width:6px;height:6px;border-radius:50%;background:var(--green-500);}
+
+  /* upload */
+  .uploads{display:flex;flex-direction:column;gap:10px;}
+  .upload{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 16px;border:1px dashed var(--border-strong);
+    background:var(--surface-2);border-radius:13px;transition:.15s;
+  }
+  .upload:hover{border-color:var(--green-500);background:#fff;}
+  .upload .u-ico{
+    width:42px;height:42px;border-radius:11px;flex-shrink:0;
+    background:#fff;border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-2);
+  }
+  .upload .u-ico .ico{width:18px;height:18px;}
+  .upload .u-body{flex:1;min-width:0;}
+  .upload .u-title{font-weight:800;font-size:14px;letter-spacing:-.2px;}
+  .upload .u-title .req{color:var(--rose);margin-left:3px;}
+  .upload .u-sub{font-size:12px;color:var(--ink-3);margin-top:2px;}
+  .upload.is-done{border-style:solid;border-color:#CFE9D6;background:#F4FAF6;}
+  .upload.is-done .u-ico{background:var(--green-50);border-color:#CFE9D6;color:var(--green-700);}
+  .upload .u-state{display:flex;align-items:center;gap:8px;}
+  .pill-ok{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--green-50);color:var(--green-700);border:1px solid #CFE9D6;
+    font-weight:700;font-size:11.5px;padding:4px 10px;border-radius:999px;
+  }
+  .pill-ok .ico{width:12px;height:12px;}
+
+  /* review summary */
+  .summary{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:6px;}
+  .sm-item{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--border-soft);}
+  .sm-item:nth-child(-n+2){border-top:0;padding-top:0;}
+  .sm-label{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3);}
+  .sm-value{font-size:14.5px;font-weight:700;letter-spacing:-.1px;color:var(--ink);}
+  .sm-value .muted{color:var(--ink-3);font-weight:500;}
+
+  .consent{
+    display:flex;gap:12px;padding:14px 16px;border:1px solid var(--border);
+    background:var(--surface-2);border-radius:13px;margin-top:6px;
+  }
+  .consent input{
+    appearance:none;-webkit-appearance:none;
+    width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);
+    background:#fff;flex-shrink:0;cursor:pointer;display:grid;place-items:center;
+    margin-top:2px;
+  }
+  .consent input:checked{background:var(--green-600);border-color:var(--green-600);}
+  .consent input:checked::after{content:"";width:6px;height:10px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translate(-1px,-1px);}
+  .consent .ct{font-size:13px;color:var(--ink-2);line-height:1.45;}
+  .consent .ct a{color:var(--green-700);text-decoration:underline;text-decoration-color:rgba(23,112,69,.3);font-weight:600;}
+
+  /* alert */
+  .note{
+    display:flex;gap:10px;padding:11px 13px;border-radius:11px;
+    background:var(--blue-bg);border:1px solid #CFDDF6;
+    color:#173A86;font-size:13px;line-height:1.45;margin-bottom:14px;
+  }
+  .note .ico{width:16px;height:16px;color:var(--blue);margin-top:1px;}
+  .note strong{color:#0E2C6B;}
+
+  /* ============ FOOT BAR ============ */
+  .panel-foot{
+    margin-top:22px;display:flex;align-items:center;gap:10px;justify-content:space-between;
+  }
+  .panel-foot .left{display:flex;gap:8px;align-items:center;}
+  .panel-foot .right{display:flex;gap:8px;align-items:center;}
+
+  .progress-track{
+    height:5px;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:999px;overflow:hidden;flex:1;max-width:240px;margin:0 12px;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--green-500),var(--lime-deep));
+    width:20%;transition:width .3s ease;border-radius:999px;
+  }
+  .progress-lbl{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.3px;white-space:nowrap;}
+
+  /* ============ SUCCESS PANEL ============ */
+  .ok-card{
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(200,242,79,.18), transparent 46%),
+      radial-gradient(120% 130% at 0% 100%, rgba(39,168,98,.13), transparent 50%),
+      linear-gradient(180deg,#FFFFFF,#FBFDF8);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:36px 32px;text-align:center;
+    box-shadow:var(--shadow-sm);
+  }
+  .ok-card .ok-ring{
+    width:74px;height:74px;border-radius:50%;margin:0 auto 16px;
+    background:#fff;border:1px solid #CFE9D6;
+    display:flex;align-items:center;justify-content:center;color:var(--green-600);
+    box-shadow:0 0 0 8px rgba(39,168,98,.10);
+  }
+  .ok-card .ok-ring .ico{width:34px;height:34px;}
+  .ok-card h3{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:0 0 8px;}
+  .ok-card p{margin:0 auto;color:var(--ink-2);font-size:14.5px;line-height:1.5;max-width:55ch;text-wrap:pretty;}
+  .ok-card .ref{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:999px;padding:7px 14px;margin-top:14px;
+    font-weight:700;font-size:13px;letter-spacing:.2px;
+  }
+  .ok-card .ref .lbl{color:var(--ink-3);font-weight:600;}
+  .ok-card .ok-cta{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap;}
+  .ok-next{
+    margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left;
+  }
+  .ok-next .nxt{
+    padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.7);
+  }
+  .ok-next .nxt .n-num{
+    width:24px;height:24px;border-radius:50%;background:var(--green-50);color:var(--green-700);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;
+    border:1px solid #CFE9D6;margin-bottom:10px;
+  }
+  .ok-next .nxt h4{margin:0 0 3px;font-size:14px;font-weight:800;letter-spacing:-.2px;}
+  .ok-next .nxt p{font-size:12px;color:var(--ink-3);line-height:1.4;text-align:left;margin:0;}
+
+  @media (max-width:980px){
+    .ob-shell{grid-template-columns:1fr;}
+    .ob-rail{border-right:0;border-bottom:1px solid var(--border);}
+    .ob-main{padding:24px 22px 80px;}
+    .form-grid{grid-template-columns:1fr;}
+    .field.col-2{grid-column:auto;}
+    .opt-grid, .opt-grid.cols-2, .opt-grid.cols-4{grid-template-columns:1fr 1fr;}
+    .summary, .ok-next{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3.5 21h17"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4 3 7 7 8.5 4-1.5 7-4.5 7-8.5V6l-7-3Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.8-6 8-6s6.4 2 8 6"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 7 3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4 4 10-10.5"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-arr-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></symbol>
+  <symbol id="i-arr-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arr-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6-6 6 6M4 20h16"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.3-1 .9-1 1.7v.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-12.5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7 4.5v5h9v-5M8.5 14.5h7v6h-7z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 4 6 4 9s-1.5 6.3-4 9c-2.5-2.7-4-6-4-9s1.5-6.3 4-9Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5Z"/><path d="M10 17.5h4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9.5" r="2.6"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="9" height="17" rx="1.5"/><rect x="13" y="9.5" width="7" height="11" rx="1.5"/><path d="M7 7h3M7 10.5h3M7 14h3M7 17.5h3M16 12.5h1M16 16h1"/></symbol>
+  <symbol id="i-coop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c.6-3 2.8-4.5 5-4.5s4.4 1.5 5 4.5M13 20c.6-3 2.8-4.5 5-4.5s4.4 1.5 5 4.5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18M6.5 14.5h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 4l8 6"/><path d="M5 10v9.5h14V10"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14.5h15M5.5 14.5l1.7-5h9.6l1.7 5M5 19v-4.5M19 19v-4.5"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5V7.5M3 12h18"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-9 0-15 6-15 13a3 3 0 0 0 3 3c7 0 12-6 12-15-3 0-7 1.5-10 5"/></symbol>
+  <symbol id="i-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6.5"/><path d="m8 3 4 4.5L16 3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.7 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12.3 17"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M5.5 18.5l2.8-2.8M15.7 8.3l2.8-2.8"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H15"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+</svg>
+
+<!-- ============ TOP BAR ============ -->
+<header class="ob-top">
+  <a class="brand" href="user-dashboard.html">
+    <div class="logo">VM</div>
+    <div>
+      <div class="b-name">VerifyMe Global</div>
+      <div class="b-sub">Identity verification network</div>
+    </div>
+  </a>
+  <span class="top-tag"><span class="blip"></span>Onboarding · Draft saved 2 min ago</span>
+  <span class="top-spacer"></span>
+  <div class="top-actions">
+    <a class="top-help"><svg class="ico"><use href="#i-help"/></svg>Help</a>
+    <button class="btn btn-ghost btn-sm" id="saveExit"><svg class="ico"><use href="#i-save"/></svg>Save &amp; exit</button>
+  </div>
+</header>
+
+<div class="ob-shell">
+
+  <!-- ============ LEFT RAIL ============ -->
+  <aside class="ob-rail">
+    <div class="rail-head">
+      <div class="eyebrow">Bank onboarding</div>
+      <h1>Get your bank ready to verify customers.</h1>
+      <p>Tell us about your institution and primary admin. Most banks complete this in under 15 minutes.</p>
+    </div>
+
+    <ol class="step-list" id="stepList">
+      <a class="step-row is-active" data-step="1">
+        <div class="num"><span class="n">1</span></div>
+        <div class="s-body">
+          <div class="s-title">Bank identity</div>
+          <div class="s-sub">Legal entity, type, country</div>
+          <div class="s-stat">In progress</div>
+        </div>
+        <span class="stick"></span>
+      </a>
+      <a class="step-row" data-step="2">
+        <div class="num"><span class="n">2</span></div>
+        <div class="s-body">
+          <div class="s-title">Regulator &amp; licensing</div>
+          <div class="s-sub">RBI license, GST, PAN, IFSC root</div>
+          <div class="s-stat">Up next</div>
+        </div>
+        <span class="stick"></span>
+      </a>
+      <a class="step-row" data-step="3">
+        <div class="num"><span class="n">3</span></div>
+        <div class="s-body">
+          <div class="s-title">HQ &amp; primary admin</div>
+          <div class="s-sub">Head office address, admin contact</div>
+          <div class="s-stat">~3 min</div>
+        </div>
+        <span class="stick"></span>
+      </a>
+      <a class="step-row" data-step="4">
+        <div class="num"><span class="n">4</span></div>
+        <div class="s-body">
+          <div class="s-title">Network &amp; products</div>
+          <div class="s-sub">Branches, regions, lending products</div>
+          <div class="s-stat">~2 min</div>
+        </div>
+        <span class="stick"></span>
+      </a>
+      <a class="step-row" data-step="5">
+        <div class="num"><span class="n">5</span></div>
+        <div class="s-body">
+          <div class="s-title">Documents &amp; review</div>
+          <div class="s-sub">Upload, e-sign and submit</div>
+          <div class="s-stat">~4 min</div>
+        </div>
+      </a>
+    </ol>
+
+    <div class="rail-help">
+      <div class="rh-row">
+        <div class="rh-ico"><svg class="ico"><use href="#i-shield"/></svg></div>
+        <div>
+          <div class="rh-title">Encrypted &amp; private</div>
+          <div class="rh-sub">Data is encrypted at rest. Only your reviewer sees it.</div>
+        </div>
+      </div>
+      <a class="rh-link">Talk to onboarding team <svg class="ico"><use href="#i-arr-r"/></svg></a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN PANEL ============ -->
+  <main class="ob-main">
+
+    <!-- =============== STEP 1: BANK IDENTITY =============== -->
+    <section class="panel is-active" data-panel="1">
+      <div class="panel-head">
+        <div class="eyebrow">Step 1 of 5</div>
+        <h2>Bank identity</h2>
+        <p>Start with the basics — your legal name, what kind of bank you are, and where you're chartered. This is what regulators and your customers will see.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">About your bank</div>
+            <div class="ch-sub">Use the exact legal name as registered with the regulator.</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field col-2">
+            <label>Legal entity name <span class="req">*</span></label>
+            <input class="input" type="text" placeholder="e.g. State Bank of India" />
+          </div>
+
+          <div class="field">
+            <label>Display name <span class="req">*</span><span class="hint">Shown in app</span></label>
+            <input class="input" type="text" placeholder="e.g. SBI" />
+          </div>
+
+          <div class="field">
+            <label>Year established</label>
+            <input class="input tnum" type="text" placeholder="1955" />
+          </div>
+
+          <div class="field">
+            <label>Country of incorporation <span class="req">*</span></label>
+            <select class="select">
+              <option>India</option>
+              <option>United Kingdom</option>
+              <option>United States</option>
+              <option>Singapore</option>
+              <option>UAE</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Primary currency</label>
+            <select class="select">
+              <option>INR — Indian Rupee</option>
+              <option>USD — US Dollar</option>
+              <option>GBP — British Pound</option>
+            </select>
+          </div>
+
+          <div class="field col-2">
+            <label>Website</label>
+            <div class="input-prefix">
+              <span class="pf">https://</span>
+              <input type="text" placeholder="onlinesbi.sbi" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Type of institution <span style="color:var(--rose);font-weight:800">*</span></div>
+            <div class="ch-sub">Pick the category that best matches your regulatory classification.</div>
+          </div>
+        </div>
+
+        <div class="opt-grid cols-2">
+          <label class="opt is-checked">
+            <input type="radio" name="btype" checked />
+            <span class="o-ico"><svg class="ico"><use href="#i-bank"/></svg></span>
+            <span class="o-body">
+              <span class="o-title">Public sector bank</span>
+              <span class="o-sub">Government-owned scheduled commercial bank</span>
+            </span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="btype" />
+            <span class="o-ico"><svg class="ico"><use href="#i-build"/></svg></span>
+            <span class="o-body">
+              <span class="o-title">Private sector bank</span>
+              <span class="o-sub">Privately-held scheduled commercial bank</span>
+            </span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="btype" />
+            <span class="o-ico"><svg class="ico"><use href="#i-coop"/></svg></span>
+            <span class="o-body">
+              <span class="o-title">Cooperative bank</span>
+              <span class="o-sub">Urban / state / district cooperative</span>
+            </span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="btype" />
+            <span class="o-ico"><svg class="ico"><use href="#i-leaf"/></svg></span>
+            <span class="o-body">
+              <span class="o-title">Small finance / payments</span>
+              <span class="o-sub">SFB, payments bank, or regional rural bank</span>
+            </span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="btype" />
+            <span class="o-ico"><svg class="ico"><use href="#i-globe"/></svg></span>
+            <span class="o-body">
+              <span class="o-title">Foreign bank</span>
+              <span class="o-sub">Foreign bank operating an Indian branch</span>
+            </span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="btype" />
+            <span class="o-ico"><svg class="ico"><use href="#i-briefcase"/></svg></span>
+            <span class="o-body">
+              <span class="o-title">NBFC</span>
+              <span class="o-sub">Non-banking financial company</span>
+            </span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== STEP 2: REGULATOR & LICENSING =============== -->
+    <section class="panel" data-panel="2">
+      <div class="panel-head">
+        <div class="eyebrow">Step 2 of 5</div>
+        <h2>Regulator &amp; licensing</h2>
+        <p>We use these to confirm your bank is licensed and to stamp every verification we run for you. Numbers only — we'll ask for the documents at the end.</p>
+      </div>
+
+      <div class="note">
+        <svg class="ico"><use href="#i-info"/></svg>
+        <div>We auto-validate <strong>RBI license</strong>, <strong>PAN</strong> and <strong>GST</strong> with the regulator. You'll see a green tick when each clears — usually under 30 seconds.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Licensing identifiers</div>
+            <div class="ch-sub">All four are required for scheduled commercial banks.</div>
+          </div>
+          <span class="ch-tag"><svg class="ico"><use href="#i-shield"/></svg>Encrypted</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field col-2">
+            <label>RBI license number <span class="req">*</span></label>
+            <input class="input tnum" type="text" placeholder="e.g. MUM-LCN-00231" />
+            <span class="desc">Issued by the Reserve Bank of India under the Banking Regulation Act.</span>
+          </div>
+
+          <div class="field">
+            <label>License type</label>
+            <select class="select">
+              <option>Scheduled commercial</option>
+              <option>Universal banking</option>
+              <option>Differentiated (SFB / Payments)</option>
+              <option>Cooperative</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Date of license</label>
+            <input class="input tnum" type="text" placeholder="DD / MM / YYYY" />
+          </div>
+
+          <div class="field">
+            <label>PAN (entity) <span class="req">*</span></label>
+            <input class="input tnum" type="text" placeholder="AAACS1234A" maxlength="10" style="text-transform:uppercase" />
+          </div>
+
+          <div class="field">
+            <label>GSTIN <span class="req">*</span></label>
+            <input class="input tnum" type="text" placeholder="27AAACS1234A1Z5" maxlength="15" style="text-transform:uppercase" />
+          </div>
+
+          <div class="field col-2">
+            <label>IFSC root code <span class="req">*</span><span class="hint">First 4 letters — branch suffix added later</span></label>
+            <div class="input-prefix">
+              <span class="pf">IFSC</span>
+              <input type="text" placeholder="SBIN" maxlength="4" style="text-transform:uppercase;letter-spacing:.4em" />
+            </div>
+            <span class="desc">e.g. SBIN for State Bank of India. Each branch you add will get <code style="background:var(--surface-2);padding:1px 5px;border-radius:4px;font-family:inherit">SBIN0XXXXXX</code>.</span>
+          </div>
+
+          <div class="field col-2">
+            <label>Regulator sandbox (optional)</label>
+            <select class="select">
+              <option>None — production only</option>
+              <option>RBI Regulatory Sandbox</option>
+              <option>SEBI Innovation Sandbox</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== STEP 3: HQ & PRIMARY ADMIN =============== -->
+    <section class="panel" data-panel="3">
+      <div class="panel-head">
+        <div class="eyebrow">Step 3 of 5</div>
+        <h2>Head office &amp; primary admin</h2>
+        <p>Where your HQ is, and who's setting this up. Your primary admin gets owner-level access to the bank dashboard and can invite branch managers later.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Registered head office</div>
+            <div class="ch-sub">Use the address on file with the regulator.</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field col-2">
+            <label>Street address <span class="req">*</span></label>
+            <input class="input" type="text" placeholder="State Bank Bhavan, Madame Cama Road" />
+          </div>
+          <div class="field">
+            <label>Landmark / building</label>
+            <input class="input" type="text" placeholder="Nariman Point" />
+          </div>
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <input class="input" type="text" placeholder="Mumbai" />
+          </div>
+          <div class="field">
+            <label>State <span class="req">*</span></label>
+            <select class="select">
+              <option>Maharashtra</option>
+              <option>Karnataka</option>
+              <option>Tamil Nadu</option>
+              <option>Delhi</option>
+              <option>Telangana</option>
+              <option>West Bengal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>PIN code <span class="req">*</span></label>
+            <input class="input tnum" type="text" placeholder="400021" maxlength="6" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Primary administrator</div>
+            <div class="ch-sub">This person will own the bank account on VerifyMe. They can delegate later.</div>
+          </div>
+          <span class="ch-tag"><svg class="ico"><use href="#i-user"/></svg>Owner role</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Full name <span class="req">*</span></label>
+            <input class="input" type="text" placeholder="e.g. Vikram Iyer" />
+          </div>
+          <div class="field">
+            <label>Designation <span class="req">*</span></label>
+            <input class="input" type="text" placeholder="Chief Digital Officer" />
+          </div>
+          <div class="field">
+            <label>Official email <span class="req">*</span><span class="hint">Bank domain only</span></label>
+            <div class="input-prefix">
+              <span class="pf"><svg class="ico" style="width:14px;height:14px"><use href="#i-mail"/></svg></span>
+              <input type="email" placeholder="vikram.iyer@sbi.co.in" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Mobile <span class="req">*</span></label>
+            <div class="input-prefix">
+              <span class="pf">+91</span>
+              <input type="tel" placeholder="98203 12345" />
+            </div>
+          </div>
+          <div class="field col-2">
+            <label>Authorisation reference</label>
+            <input class="input" type="text" placeholder="Board resolution / authorisation letter reference number" />
+            <span class="desc">If you have a board resolution authorising you, paste its reference. We'll ask for the PDF in step 5.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== STEP 4: NETWORK & PRODUCTS =============== -->
+    <section class="panel" data-panel="4">
+      <div class="panel-head">
+        <div class="eyebrow">Step 4 of 5</div>
+        <h2>Branch network &amp; products</h2>
+        <p>Help us right-size your account. You can adjust everything below at any time from the bank dashboard once you're set up.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Estimated branch count</div>
+            <div class="ch-sub">A rough number is fine. You'll add real branches one-by-one or import a CSV.</div>
+          </div>
+        </div>
+
+        <div class="opt-grid cols-4">
+          <label class="opt">
+            <input type="radio" name="bsize" />
+            <span class="o-body"><span class="o-title">1 – 25</span><span class="o-sub">Single region</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="bsize" />
+            <span class="o-body"><span class="o-title">26 – 100</span><span class="o-sub">Multi-region</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt is-checked">
+            <input type="radio" name="bsize" checked />
+            <span class="o-body"><span class="o-title">101 – 1,000</span><span class="o-sub">National</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="bsize" />
+            <span class="o-body"><span class="o-title">1,000+</span><span class="o-sub">Enterprise</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Regions of operation <span style="color:var(--rose);font-weight:800">*</span></div>
+            <div class="ch-sub">Pick all that apply. Drives how branch geo-data is grouped in your dashboard.</div>
+          </div>
+        </div>
+        <div class="chip-row">
+          <span class="chip is-on"><span class="dot"></span>North</span>
+          <span class="chip is-on"><span class="dot"></span>South</span>
+          <span class="chip"><svg class="ico" style="color:var(--ink-3)"><use href="#i-arr-r" /></svg>East</span>
+          <span class="chip is-on"><span class="dot"></span>West</span>
+          <span class="chip"><svg class="ico" style="color:var(--ink-3)"><use href="#i-arr-r" /></svg>Central</span>
+          <span class="chip"><svg class="ico" style="color:var(--ink-3)"><use href="#i-arr-r" /></svg>North-East</span>
+          <span class="chip"><svg class="ico" style="color:var(--ink-3)"><use href="#i-arr-r" /></svg>Overseas</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Lending products you'll verify <span style="color:var(--rose);font-weight:800">*</span></div>
+            <div class="ch-sub">Each enables the right document checklist for that product.</div>
+          </div>
+        </div>
+        <div class="opt-grid">
+          <label class="opt is-checked"><input type="checkbox" checked />
+            <span class="o-ico"><svg class="ico"><use href="#i-home"/></svg></span>
+            <span class="o-body"><span class="o-title">Home loan</span><span class="o-sub">Property, income, ITR</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt is-checked"><input type="checkbox" checked />
+            <span class="o-ico"><svg class="ico"><use href="#i-user"/></svg></span>
+            <span class="o-body"><span class="o-title">Personal loan</span><span class="o-sub">KYC, salary, bureau</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt is-checked"><input type="checkbox" checked />
+            <span class="o-ico"><svg class="ico"><use href="#i-car"/></svg></span>
+            <span class="o-body"><span class="o-title">Auto loan</span><span class="o-sub">RC, insurance, KYC</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="checkbox" />
+            <span class="o-ico"><svg class="ico"><use href="#i-cap"/></svg></span>
+            <span class="o-body"><span class="o-title">Education loan</span><span class="o-sub">Admission, marksheets</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="checkbox" />
+            <span class="o-ico"><svg class="ico"><use href="#i-briefcase"/></svg></span>
+            <span class="o-body"><span class="o-title">Business loan</span><span class="o-sub">GST, ITR, financials</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="checkbox" />
+            <span class="o-ico"><svg class="ico"><use href="#i-card"/></svg></span>
+            <span class="o-body"><span class="o-title">Credit card</span><span class="o-sub">CIBIL, income</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="checkbox" />
+            <span class="o-ico"><svg class="ico"><use href="#i-leaf"/></svg></span>
+            <span class="o-body"><span class="o-title">Agri loan</span><span class="o-sub">Land, Kisan card</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="checkbox" />
+            <span class="o-ico"><svg class="ico"><use href="#i-gold"/></svg></span>
+            <span class="o-body"><span class="o-title">Gold loan</span><span class="o-sub">Valuation, KYC</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Expected monthly volume</div>
+            <div class="ch-sub">We use this to provision capacity. You can scale up any time.</div>
+          </div>
+        </div>
+        <div class="opt-grid cols-4">
+          <label class="opt"><input type="radio" name="vol" />
+            <span class="o-body"><span class="o-title">&lt; 500</span><span class="o-sub">Applications / mo</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="radio" name="vol" />
+            <span class="o-body"><span class="o-title">500 – 2k</span><span class="o-sub">Applications / mo</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt is-checked"><input type="radio" name="vol" checked />
+            <span class="o-body"><span class="o-title">2k – 10k</span><span class="o-sub">Applications / mo</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="opt"><input type="radio" name="vol" />
+            <span class="o-body"><span class="o-title">10k+</span><span class="o-sub">Applications / mo</span></span>
+            <span class="o-check"><svg class="ico"><use href="#i-check"/></svg></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== STEP 5: DOCUMENTS & REVIEW =============== -->
+    <section class="panel" data-panel="5">
+      <div class="panel-head">
+        <div class="eyebrow">Step 5 of 5</div>
+        <h2>Documents &amp; submit</h2>
+        <p>Upload the four documents we'll verify on our end, take one last look at what you've entered, then e-sign and submit. Our compliance team reviews most applications within 2 business days.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Required documents</div>
+            <div class="ch-sub">PDF, PNG or JPG · max 10 MB each.</div>
+          </div>
+        </div>
+
+        <div class="uploads">
+          <div class="upload is-done">
+            <div class="u-ico"><svg class="ico"><use href="#i-shield"/></svg></div>
+            <div class="u-body">
+              <div class="u-title">RBI banking license<span class="req">*</span></div>
+              <div class="u-sub">SBI_RBI_License_2024.pdf · 1.4 MB · Uploaded 4 min ago</div>
+            </div>
+            <div class="u-state">
+              <span class="pill-ok"><svg class="ico"><use href="#i-check"/></svg>Validated</span>
+            </div>
+          </div>
+
+          <div class="upload">
+            <div class="u-ico"><svg class="ico"><use href="#i-docs"/></svg></div>
+            <div class="u-body">
+              <div class="u-title">Board resolution<span class="req">*</span></div>
+              <div class="u-sub">Authorising the primary admin to act on behalf of the bank.</div>
+            </div>
+            <div class="u-state">
+              <button class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-upload"/></svg>Upload</button>
+            </div>
+          </div>
+
+          <div class="upload">
+            <div class="u-ico"><svg class="ico"><use href="#i-card"/></svg></div>
+            <div class="u-body">
+              <div class="u-title">Entity PAN card<span class="req">*</span></div>
+              <div class="u-sub">PAN of the registered entity, not an individual.</div>
+            </div>
+            <div class="u-state">
+              <button class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-upload"/></svg>Upload</button>
+            </div>
+          </div>
+
+          <div class="upload">
+            <div class="u-ico"><svg class="ico"><use href="#i-docs"/></svg></div>
+            <div class="u-body">
+              <div class="u-title">GST certificate</div>
+              <div class="u-sub">Optional if GSTIN can be verified online.</div>
+            </div>
+            <div class="u-state">
+              <button class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-upload"/></svg>Upload</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">Review your application</div>
+            <div class="ch-sub">Edit any section above before submitting.</div>
+          </div>
+          <a class="btn btn-quiet btn-sm" data-goto="1">Edit details</a>
+        </div>
+
+        <div class="summary">
+          <div class="sm-item"><span class="sm-label">Legal entity</span><span class="sm-value">State Bank of India</span></div>
+          <div class="sm-item"><span class="sm-label">Display name</span><span class="sm-value">SBI <span class="muted">· Public sector</span></span></div>
+          <div class="sm-item"><span class="sm-label">RBI license</span><span class="sm-value tnum">MUM-LCN-00231</span></div>
+          <div class="sm-item"><span class="sm-label">IFSC root</span><span class="sm-value tnum">SBIN</span></div>
+          <div class="sm-item"><span class="sm-label">Head office</span><span class="sm-value">Mumbai, Maharashtra 400021</span></div>
+          <div class="sm-item"><span class="sm-label">Primary admin</span><span class="sm-value">Vikram Iyer <span class="muted">· CDO</span></span></div>
+          <div class="sm-item"><span class="sm-label">Estimated branches</span><span class="sm-value tnum">101 – 1,000</span></div>
+          <div class="sm-item"><span class="sm-label">Products</span><span class="sm-value">Home · Personal · Auto</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="ch-title">E-signature &amp; consent</div>
+            <div class="ch-sub">By submitting you agree to VerifyMe's terms for regulated institutions.</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field col-2">
+            <label>Type your full legal name to sign <span class="req">*</span></label>
+            <input class="input" type="text" placeholder="Vikram Iyer" style="font-family:'Hanken Grotesk';font-size:18px;letter-spacing:.5px;" />
+            <span class="desc">This stands in for an ink signature under the IT Act 2000.</span>
+          </div>
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" checked />
+          <span class="ct">I confirm I am authorised to register <strong>State Bank of India</strong> on VerifyMe Global, that the information above is accurate, and I agree to the <a href="#">Master Services Agreement</a> and <a href="#">Data Processing Addendum</a>.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- =============== SUCCESS =============== -->
+    <section class="panel" data-panel="6">
+      <div class="ok-card">
+        <div class="ok-ring"><svg class="ico"><use href="#i-check-c"/></svg></div>
+        <h3>Application submitted</h3>
+        <p>Thanks, Vikram. Our compliance team is reviewing your submission and we'll email you at <strong>vikram.iyer@sbi.co.in</strong> the moment your account is live.</p>
+        <div class="ref"><span class="lbl">Reference</span><span class="tnum">VM-BANK-2026-0612</span></div>
+
+        <div class="ok-cta">
+          <a class="btn btn-primary" href="bank-dashboard.html"><svg class="ico"><use href="#i-arr-r"/></svg>Preview your bank dashboard</a>
+          <a class="btn btn-ghost" href="user-dashboard.html">Back to home</a>
+        </div>
+
+        <div class="ok-next">
+          <div class="nxt">
+            <div class="n-num">1</div>
+            <h4>Compliance review</h4>
+            <p>Our team verifies your RBI license and PAN with the regulator. Usually 1–2 business days.</p>
+          </div>
+          <div class="nxt">
+            <div class="n-num">2</div>
+            <h4>Production go-live</h4>
+            <p>You'll get owner credentials. Add branches via CSV or one-by-one in the bank dashboard.</p>
+          </div>
+          <div class="nxt">
+            <div class="n-num">3</div>
+            <h4>Invite branch managers</h4>
+            <p>Each branch you create can have its own managers running customer verifications.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== FOOTER NAV (hidden on success) =============== -->
+    <div class="panel-foot" id="panelFoot">
+      <div class="left">
+        <button class="btn btn-ghost" id="backBtn"><svg class="ico"><use href="#i-arr-l"/></svg>Back</button>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progFill"></div></div>
+      <span class="progress-lbl" id="progLbl">Step 1 of 5</span>
+      <div class="right">
+        <button class="btn btn-quiet" id="saveBtn"><svg class="ico"><use href="#i-save"/></svg>Save draft</button>
+        <button class="btn btn-primary" id="nextBtn">Continue<svg class="ico"><use href="#i-arr-r"/></svg></button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  const TOTAL = 5;
+  let current = 1;
+
+  const panels = document.querySelectorAll('.panel');
+  const rows = document.querySelectorAll('.step-row');
+  const progFill = document.getElementById('progFill');
+  const progLbl = document.getElementById('progLbl');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const foot = document.getElementById('panelFoot');
+
+  function goto(step){
+    current = step;
+    panels.forEach(p => p.classList.toggle('is-active', +p.dataset.panel === step));
+    rows.forEach((r, i) => {
+      r.classList.remove('is-active','is-done');
+      const sStat = r.querySelector('.s-stat');
+      const num = r.querySelector('.num');
+      const idx = +r.dataset.step;
+      if(idx < step){
+        r.classList.add('is-done');
+        num.innerHTML = '<svg class="ico"><use href="#i-check"/></svg>';
+        if(sStat) sStat.textContent = 'Complete';
+      } else {
+        num.innerHTML = '<span class="n">'+idx+'</span>';
+        if(idx === step){
+          r.classList.add('is-active');
+          if(sStat) sStat.textContent = 'In progress';
+        } else {
+          if(sStat) sStat.textContent = idx === step+1 ? 'Up next' : '~'+ (idx-step) +' min';
+        }
+      }
+    });
+
+    if(step <= TOTAL){
+      const pct = Math.max(8, (step / TOTAL) * 100);
+      progFill.style.width = pct + '%';
+      progLbl.textContent = 'Step ' + step + ' of ' + TOTAL;
+      foot.style.display = 'flex';
+      backBtn.style.visibility = step === 1 ? 'hidden' : 'visible';
+      nextBtn.innerHTML = (step === TOTAL)
+        ? 'Submit application<svg class="ico"><use href="#i-check"/></svg>'
+        : 'Continue<svg class="ico"><use href="#i-arr-r"/></svg>';
+    } else {
+      // success
+      foot.style.display = 'none';
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  rows.forEach(r => r.addEventListener('click', () => goto(+r.dataset.step)));
+  backBtn.addEventListener('click', () => current > 1 && goto(current - 1));
+  nextBtn.addEventListener('click', () => {
+    if(current < TOTAL) goto(current + 1);
+    else goto(TOTAL + 1); // success panel
+  });
+
+  // chips toggle
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      c.classList.toggle('is-on');
+      const ico = c.querySelector('svg');
+      const dot = c.querySelector('.dot');
+      if(c.classList.contains('is-on')){
+        if(ico) ico.remove();
+        if(!dot){ const d=document.createElement('span'); d.className='dot'; c.prepend(d); }
+      } else {
+        if(dot) dot.remove();
+      }
+    });
+  });
+
+  // option cards (radio + checkbox)
+  document.querySelectorAll('.opt').forEach(o => {
+    o.addEventListener('click', () => {
+      const input = o.querySelector('input');
+      if(!input) return;
+      if(input.type === 'radio'){
+        const grp = input.name;
+        document.querySelectorAll('input[name="'+grp+'"]').forEach(i => {
+          i.checked = false;
+          i.closest('.opt').classList.remove('is-checked');
+        });
+        input.checked = true;
+        o.classList.add('is-checked');
+      } else {
+        input.checked = !input.checked;
+        o.classList.toggle('is-checked', input.checked);
+      }
+    });
+  });
+
+  // edit links inside review
+  document.querySelectorAll('[data-goto]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); goto(+a.dataset.goto); });
+  });
+
+  // initial
+  goto(1);
+})();
+</script>
+</body>
+</html>

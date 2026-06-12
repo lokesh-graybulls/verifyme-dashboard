@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyMe Global — Bank Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F4F6F1;
+    --surface:#FFFFFF;
+    --surface-2:#FBFCFA;
+    --surface-3:#F7F8F3;
+    --border:#E7EAE2;
+    --border-soft:#EEF1EA;
+    --border-strong:#D6DCD0;
+    --ink:#16211B;
+    --ink-2:#5B6B60;
+    --ink-3:#8C988E;
+    --ink-4:#B1BAB1;
+    --green-700:#177045;
+    --green-600:#1B8A50;
+    --green-500:#27A862;
+    --green-50:#E8F5ED;
+    --lime:#C8F24F;
+    --lime-deep:#A9D838;
+    --amber:#B7791F;
+    --amber-bg:#FBF1DC;
+    --amber-line:#EBA92E;
+    --blue:#2D6CDF;
+    --blue-bg:#E9F0FD;
+    --rose:#C0413C;
+    --rose-bg:#FBEBEA;
+    --slate-bg:#EEF1ED;
+    --violet:#6D4FD0;
+    --violet-bg:#EFEAFB;
+    --shadow-sm:0 1px 2px rgba(20,40,25,.05), 0 1px 3px rgba(20,40,25,.04);
+    --shadow-md:0 6px 20px -8px rgba(20,45,28,.18), 0 2px 6px rgba(20,45,28,.05);
+    --radius:16px;
+    --radius-lg:20px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    font-size:15px;line-height:1.5;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+  .ico{width:18px;height:18px;flex-shrink:0;display:inline-block;}
+  button{font-family:inherit;}
+
+  /* ============ LAYOUT ============ */
+  .app{display:grid;grid-template-columns:264px 1fr;min-height:100vh;}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+    padding:18px 14px 14px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 8px 16px;text-decoration:none;color:inherit;
+  }
+  .brand .logo{
+    width:42px;height:42px;border-radius:12px;
+    background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);flex-shrink:0;
+  }
+  .brand .b-name{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;}
+  .brand .b-sub{font-size:11.5px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+
+  /* Bank context (was branch context in branch view) */
+  .bank-ctx{
+    display:flex;align-items:center;gap:11px;
+    padding:11px;margin:0 4px 10px;
+    border:1px solid var(--border);background:var(--surface-2);
+    border-radius:12px;
+  }
+  .bank-ctx .bclogo{
+    width:36px;height:36px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,#1A3E8C,#0E2C6B);color:#fff;
+    font-weight:800;font-size:11px;letter-spacing:.2px;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .bank-ctx .bcbody{flex:1;min-width:0;}
+  .bank-ctx .bcname{font-weight:800;font-size:13.5px;letter-spacing:-.2px;line-height:1.2;}
+  .bank-ctx .bcsub{font-size:11px;color:var(--ink-3);font-weight:600;margin-top:1px;display:flex;align-items:center;gap:5px;}
+  .bank-ctx .bcsub .blip{width:5px;height:5px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 2px rgba(39,168,98,.18);}
+
+  .nav{flex:1;overflow-y:auto;padding-top:4px;}
+  .nav::-webkit-scrollbar{width:0;}
+  .nav-section{
+    font-size:10.5px;font-weight:700;letter-spacing:.9px;
+    text-transform:uppercase;color:var(--ink-3);
+    padding:14px 10px 6px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:10px;
+    color:var(--ink-2);font-weight:500;font-size:14.5px;
+    text-decoration:none;cursor:pointer;
+    position:relative;transition:background .15s, color .15s;
+  }
+  .nav-item:hover{background:var(--surface-2);color:var(--ink);}
+  .nav-item.is-active{background:var(--green-50);color:var(--green-700);font-weight:700;}
+  .nav-item.is-active .ico{color:var(--green-600);}
+  .nav-item .ico{width:19px;height:19px;flex-shrink:0;color:var(--ink-3);transition:color .15s;}
+  .nav-item:hover .ico{color:var(--ink-2);}
+  .nav-item .lbl{flex:1;}
+  .nav-item .badge{
+    background:var(--rose);color:#fff;font-size:11px;font-weight:700;
+    min-width:19px;height:19px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px;
+  }
+  .nav-item .badge.amber{background:var(--amber-line);}
+  .nav-item .badge.muted{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--border);font-weight:700;}
+  .nav-item .chev{width:15px;height:15px;color:var(--ink-3);transition:transform .22s ease;}
+  .nav-item.parent-open{color:var(--ink);font-weight:600;}
+  .nav-item.parent-open .ico{color:var(--green-600);}
+  .nav-item.parent-open .chev{transform:rotate(180deg);}
+
+  .subnav{
+    padding:2px 0 4px 0;margin-left:26px;border-left:1.5px solid var(--border);
+    overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .26s ease, opacity .2s ease;
+  }
+  .subnav.open{max-height:300px;opacity:1;}
+  .sub-item{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 10px 7px 14px;margin-left:-1.5px;
+    color:var(--ink-2);font-weight:500;font-size:14px;
+    text-decoration:none;border-radius:0 9px 9px 0;cursor:pointer;
+    border-left:1.5px solid transparent;transition:.15s;
+  }
+  .sub-item .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex-shrink:0;}
+  .sub-item .sub-lbl{flex:1;}
+  .sub-item .cnt{
+    font-size:11px;font-weight:700;color:var(--ink-3);
+    background:var(--surface-2);border:1px solid var(--border);
+    min-width:24px;height:19px;border-radius:7px;padding:0 6px;
+    display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+  }
+  .sub-item:hover{color:var(--ink);}
+  .sub-item.active{
+    color:var(--green-700);font-weight:700;
+    border-left-color:var(--green-600);
+    background:linear-gradient(90deg, var(--green-50), transparent);
+  }
+  .sub-item.active .dot{background:var(--green-600);box-shadow:0 0 0 3px rgba(39,168,98,.16);}
+  .sub-item.active .cnt{background:#fff;border-color:#CFE9D6;color:var(--green-700);}
+  .sub-item .dot.d-on{background:var(--green-500);}
+  .sub-item .dot.d-pend{background:var(--amber-line);}
+  .sub-item .dot.d-off{background:var(--rose);}
+
+  .side-foot{border-top:1px solid var(--border-soft);padding-top:10px;margin-top:6px;}
+  .me-row{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+  }
+  .me-row .me-av{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#2D6CDF,#0E2C6B);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:12.5px;
+  }
+  .me-row .me-name{font-weight:700;font-size:13.5px;line-height:1.15;letter-spacing:-.2px;}
+  .me-row .me-role{font-size:11px;color:var(--ink-3);font-weight:500;margin-top:1px;}
+
+  /* ============ MAIN ============ */
+  .main{min-width:0;padding:26px 34px 60px;}
+  .wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px;}
+
+  /* hero */
+  .hero{
+    position:relative;overflow:hidden;
+    border-radius:var(--radius-lg);
+    border:1px solid var(--border);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(200,242,79,.20), transparent 46%),
+      radial-gradient(120% 130% at 88% 120%, rgba(39,168,98,.16), transparent 50%),
+      linear-gradient(180deg,#FFFFFF, #FBFDF8);
+    box-shadow:var(--shadow-sm);
+    padding:24px 26px;
+    display:flex;flex-direction:column;gap:20px;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:repeating-linear-gradient(115deg, rgba(22,33,27,.018) 0 1px, transparent 1px 22px);
+  }
+  .hero-head{
+    position:relative;z-index:1;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+  }
+  .hero .h-eyebrow{
+    font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--green-700);margin-bottom:7px;
+  }
+  .hero h1{font-size:31px;font-weight:800;letter-spacing:-.8px;margin:0 0 12px;}
+  .hero h1 .ent{color:var(--ink-3);font-weight:700;font-size:18px;letter-spacing:-.2px;display:block;margin-top:4px;}
+  .hero-pills{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(39,168,98,.1);color:var(--green-700);
+    border:1px solid rgba(39,168,98,.22);
+    font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .pill .blip{width:7px;height:7px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.18);}
+  .pill.neutral{background:var(--surface-2);color:var(--ink-2);border-color:var(--border);}
+  .pill.neutral .ico{width:13px;height:13px;color:var(--ink-3);}
+  .pill.lime{background:#EEF8D2;color:#5E7A12;border-color:#D3E68E;}
+  .pill.lime .blip{background:var(--lime-deep);box-shadow:0 0 0 3px rgba(169,216,56,.25);}
+
+  .hero-actions{display:flex;gap:9px;flex-shrink:0;}
+
+  /* attention strip */
+  .hero-attn{
+    position:relative;z-index:1;
+    display:flex;align-items:center;gap:18px;
+    background:rgba(255,255,255,.66);
+    border:1px solid var(--border);
+    border-radius:15px;padding:14px 16px;
+  }
+  .hero-attn .ha-body{flex:1;min-width:0;}
+  .ha-title{font-weight:800;font-size:16px;letter-spacing:-.3px;}
+  .ha-sub{color:var(--ink-2);font-size:13.5px;line-height:1.45;margin-top:2px;max-width:60ch;text-wrap:pretty;}
+  .ha-sub strong{color:var(--ink);font-weight:700;}
+  .attn-num{
+    position:relative;width:64px;height:64px;border-radius:16px;flex-shrink:0;
+    background:linear-gradient(160deg,#FEF6E0,#FBE7B5);
+    border:1px solid #EFDCB1;color:var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:24px;letter-spacing:-1px;
+  }
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:inherit;font-weight:700;font-size:14px;
+    border-radius:11px;padding:11px 17px;cursor:pointer;
+    border:1px solid transparent;text-decoration:none;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn .ico{width:17px;height:17px;}
+  .btn-primary{
+    background:linear-gradient(180deg,var(--green-500),var(--green-600));
+    color:#fff;box-shadow:0 2px 8px -1px rgba(27,138,80,.4), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{box-shadow:0 5px 16px -3px rgba(27,138,80,.5);}
+  .btn-dark{background:var(--ink);color:#fff;box-shadow:var(--shadow-sm);}
+  .btn-dark:hover{background:#0f1813;}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:var(--shadow-sm);}
+  .btn-ghost:hover{border-color:#d6dccf;background:var(--surface-2);}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px;}
+
+  /* card */
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  }
+  .card-pad{padding:20px 22px;}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .stat{padding:18px 18px 16px;position:relative;overflow:hidden;}
+  .stat .s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .stat .s-label{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;}
+  .stat .s-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+  .stat .s-ico .ico{width:17px;height:17px;}
+  .stat .s-num{font-size:34px;font-weight:800;letter-spacing:-1.4px;line-height:1;}
+  .stat .s-num .unit{font-size:18px;color:var(--ink-3);font-weight:700;letter-spacing:-.3px;margin-left:3px;}
+  .stat .s-foot{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;color:var(--ink-2);white-space:nowrap;}
+  .trend{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:12.5px;padding:2px 7px;border-radius:7px;}
+  .trend .ico{width:13px;height:13px;}
+  .trend.up{color:var(--green-700);background:var(--green-50);}
+  .trend.down{color:var(--rose);background:var(--rose-bg);}
+  .stat.tint-amber{background:linear-gradient(180deg,#FEFAF0,#fff);border-color:#F1E4C6;}
+  .stat.tint-amber .s-ico{background:#FAEFD2;color:var(--amber);}
+  .stat.tint-green{background:linear-gradient(180deg,#F1F9F3,#fff);border-color:#D8EBDD;}
+  .stat.tint-green .s-ico{background:var(--green-50);color:var(--green-600);}
+  .stat.tint-blue{background:linear-gradient(180deg,#F1F5FD,#fff);border-color:#CFDDF6;}
+  .stat.tint-blue .s-ico{background:var(--blue-bg);color:var(--blue);}
+  .stat.tint-plain .s-ico{background:#EEF1EC;color:var(--ink-2);}
+
+  /* section heading */
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
+  .sec-title{font-size:16.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;}
+  .sec-link{color:var(--green-700);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer;}
+  .sec-link .ico{width:15px;height:15px;}
+
+  /* quick services */
+  .services{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .svc{
+    padding:18px 18px 20px;text-decoration:none;color:inherit;display:block;
+    transition:transform .14s, box-shadow .15s, border-color .15s;cursor:pointer;
+  }
+  .svc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:#D8DECF;}
+  .svc .v-ico{
+    width:42px;height:42px;border-radius:12px;margin-bottom:24px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .svc .v-ico .ico{width:21px;height:21px;}
+  .svc .v-title{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;letter-spacing:-.1px;}
+  .svc .v-title .arr{width:15px;height:15px;color:var(--ink-3);transition:transform .15s, color .15s;}
+  .svc:hover .v-title .arr{transform:translate(3px,-3px);color:var(--green-600);}
+  .svc .v-sub{color:var(--ink-3);font-size:12.5px;margin-top:3px;}
+  .vc-green{background:var(--green-50);color:var(--green-600);}
+  .vc-lime{background:#EEF8D2;color:#5E7A12;}
+  .vc-blue{background:var(--blue-bg);color:var(--blue);}
+  .vc-violet{background:var(--violet-bg);color:var(--violet);}
+
+  /* ============ BRANCHES TABLE ============ */
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .search{
+    display:flex;align-items:center;gap:8px;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:10px;padding:8px 12px;
+    flex:1;min-width:220px;
+  }
+  .search .ico{width:15px;height:15px;color:var(--ink-3);}
+  .search input{
+    flex:1;border:0;background:transparent;outline:0;
+    font-family:inherit;font-size:13.5px;color:var(--ink);
+  }
+  .search input::placeholder{color:var(--ink-3);}
+  .filter-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:inherit;font-weight:700;font-size:12.5px;
+    color:var(--ink-2);background:var(--surface);border:1px solid var(--border);
+    padding:7px 11px;border-radius:9px;cursor:pointer;transition:.15s;
+  }
+  .filter-chip:hover{border-color:#CFE2C2;color:var(--green-700);background:#fff;}
+  .filter-chip .ico{width:13px;height:13px;}
+  .filter-chip .dn{color:var(--ink-3);width:12px;height:12px;}
+
+  .tabs{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;}
+  .tab{
+    font-family:inherit;font-weight:600;font-size:12.5px;color:var(--ink-2);
+    padding:6px 13px;border-radius:7px;border:0;background:transparent;cursor:pointer;white-space:nowrap;
+  }
+  .tab.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);font-weight:700;}
+  .tab-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:17px;padding:0 5px;margin-left:5px;border-radius:6px;background:var(--blue-bg);color:var(--blue);font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .tab.active .tab-cnt{background:var(--blue);color:#fff;}
+
+  .btable{
+    border:1px solid var(--border);border-radius:13px;overflow:hidden;
+    background:var(--surface);
+  }
+  .btable .br-head{
+    display:grid;
+    grid-template-columns: 2.4fr 1.1fr 1fr 1.1fr 1.1fr 1.3fr 110px;
+    gap:10px;padding:11px 16px;
+    background:var(--surface-3);border-bottom:1px solid var(--border);
+    font-size:10.5px;font-weight:700;letter-spacing:.7px;
+    text-transform:uppercase;color:var(--ink-3);
+  }
+  .br-row{
+    display:grid;
+    grid-template-columns: 2.4fr 1.1fr 1fr 1.1fr 1.1fr 1.3fr 110px;
+    gap:10px;padding:14px 16px;align-items:center;
+    border-bottom:1px solid var(--border-soft);
+    transition:background .15s;cursor:pointer;
+  }
+  .br-row.is-hidden{display:none;}
+  .br-row:last-child{border-bottom:0;}
+  .br-row:hover{background:var(--surface-2);}
+
+  .br-name{display:flex;align-items:center;gap:11px;min-width:0;}
+  .br-logo{
+    width:38px;height:38px;border-radius:10px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:11px;letter-spacing:-.1px;line-height:1;
+    background:linear-gradient(135deg,#2D6CDF,#0E2C6B);
+  }
+  .br-logo.g2{background:linear-gradient(135deg,#1B8A50,#0E5430);}
+  .br-logo.g3{background:linear-gradient(135deg,#6D4FD0,#3F2A8C);}
+  .br-logo.g4{background:linear-gradient(135deg,#B7791F,#7A4E11);}
+  .br-logo.g5{background:linear-gradient(135deg,#AE282C,#6B0E11);}
+  .br-logo.g6{background:linear-gradient(135deg,#0E7A8C,#063A47);}
+  .br-info{min-width:0;}
+  .br-title{
+    font-weight:800;font-size:14px;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    display:flex;align-items:center;gap:7px;
+  }
+  .br-sub{font-size:11.5px;color:var(--ink-3);margin-top:1px;display:flex;align-items:center;gap:6px;}
+  .br-sub .ifsc{
+    font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:.3px;
+    background:var(--surface-2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;
+    font-weight:700;color:var(--ink-2);font-size:10.5px;
+  }
+  .br-city{font-size:13.5px;font-weight:700;}
+  .br-city .city-sub{font-size:11px;color:var(--ink-3);font-weight:500;margin-top:1px;display:block;}
+
+  .br-mgr{display:flex;align-items:center;gap:8px;min-width:0;}
+  .br-mgr .av{
+    width:26px;height:26px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#1B8A50,#0E5430);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:10.5px;
+  }
+  .br-mgr .av.empty{background:var(--surface-2);color:var(--ink-3);border:1px dashed var(--border-strong);}
+  .br-mgr .av.v2{background:linear-gradient(135deg,#2D6CDF,#0E2C6B);}
+  .br-mgr .av.v3{background:linear-gradient(135deg,#6D4FD0,#3F2A8C);}
+  .br-mgr .av.v4{background:linear-gradient(135deg,#AE282C,#6B0E11);}
+  .br-mgr .av.v5{background:linear-gradient(135deg,#0E7A8C,#063A47);}
+  .br-mgr .mn{font-size:13px;font-weight:700;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .br-mgr .mn .role{font-size:11px;color:var(--ink-3);font-weight:500;display:block;}
+
+  .br-apps{font-size:14.5px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;}
+  .br-apps .apps-sub{font-size:11px;color:var(--ink-3);font-weight:600;margin-top:1px;display:block;letter-spacing:0;}
+
+  /* approval rate bar */
+  .br-rate{display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .br-rate .num{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+  .br-rate .bar{
+    height:5px;background:var(--surface-3);border-radius:999px;overflow:hidden;
+    border:1px solid var(--border-soft);
+  }
+  .br-rate .fill{
+    height:100%;background:linear-gradient(90deg,var(--green-500),var(--lime-deep));
+    border-radius:999px;
+  }
+  .br-rate.fair .fill{background:linear-gradient(90deg,#E8A33A,#EBA92E);}
+  .br-rate.poor .fill{background:linear-gradient(90deg,#D85A56,#C0413C);}
+
+  /* status pill */
+  .br-status{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
+  .status{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:11.5px;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+  .status .sd{width:6px;height:6px;border-radius:50%;}
+  .status.live{background:var(--green-50);color:var(--green-700);} .status.live .sd{background:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.18);}
+  .status.onb{background:var(--blue-bg);color:var(--blue);} .status.onb .sd{background:var(--blue);}
+  .status.pend{background:var(--amber-bg);color:var(--amber);} .status.pend .sd{background:var(--amber-line);}
+  .status.susp{background:var(--rose-bg);color:var(--rose);} .status.susp .sd{background:var(--rose);}
+  .last-act{font-size:11px;color:var(--ink-3);font-weight:600;}
+
+  .br-actions{display:flex;justify-content:flex-end;align-items:center;gap:5px;}
+  .icon-btn{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface);color:var(--ink-2);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .icon-btn:hover{border-color:#CFE2C2;color:var(--green-700);background:#fff;}
+  .icon-btn .ico{width:14px;height:14px;}
+  .open-link{
+    display:inline-flex;align-items:center;gap:5px;
+    font-weight:700;font-size:12.5px;color:var(--green-700);
+    padding:6px 10px;border-radius:8px;border:1px solid #CFE9D6;background:var(--green-50);
+    text-decoration:none;cursor:pointer;
+  }
+  .open-link:hover{background:#fff;border-color:var(--green-500);}
+  .open-link .ico{width:12px;height:12px;}
+
+  .btable-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:11px 16px;background:var(--surface-3);border-top:1px solid var(--border);
+    font-size:12.5px;color:var(--ink-3);font-weight:600;
+  }
+  .btable-foot .pager{display:flex;gap:5px;align-items:center;}
+  .btable-foot .pager button{
+    width:28px;height:28px;border-radius:7px;border:1px solid var(--border);
+    background:var(--surface);font-family:inherit;font-weight:700;font-size:12.5px;
+    color:var(--ink-2);cursor:pointer;
+  }
+  .btable-foot .pager button.cur{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .btable-foot .pager button:hover:not(.cur){background:var(--surface-2);}
+
+  /* ============ TWO-COLUMN GRID ============ */
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0;}
+
+  /* network distribution card */
+  .net-card .net-body{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:10px;
+    margin-top:14px;
+  }
+  .net-cell{
+    padding:12px 12px 14px;border:1px solid var(--border);border-radius:11px;
+    background:var(--surface-2);position:relative;overflow:hidden;
+  }
+  .net-cell .nc-region{font-size:10.5px;font-weight:700;color:var(--ink-3);letter-spacing:.8px;text-transform:uppercase;}
+  .net-cell .nc-num{font-size:22px;font-weight:800;letter-spacing:-.7px;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1;}
+  .net-cell .nc-sub{font-size:11px;color:var(--ink-3);font-weight:600;margin-top:3px;}
+  .net-cell .nc-bar{
+    height:4px;background:#EEF1EC;border-radius:99px;overflow:hidden;margin-top:10px;
+  }
+  .net-cell .nc-fill{height:100%;background:var(--green-500);border-radius:99px;}
+  .net-cell.is-most{background:linear-gradient(180deg,#F1F9F3,#fff);border-color:#CFE9D6;}
+  .net-cell.is-most .nc-fill{background:linear-gradient(90deg,var(--green-500),var(--lime-deep));}
+
+  /* leaderboard */
+  .lb-row{
+    display:flex;align-items:center;gap:13px;padding:13px 4px;border-top:1px solid var(--border-soft);
+  }
+  .lb-row:first-of-type{border-top:0;padding-top:6px;}
+  .lb-rank{
+    width:24px;height:24px;border-radius:7px;flex-shrink:0;
+    background:var(--surface-2);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;
+  }
+  .lb-rank.gold{background:#FAEFD2;border-color:#EFDCB1;color:#7A5E11;}
+  .lb-body{flex:1;min-width:0;}
+  .lb-name{font-weight:700;font-size:13.5px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lb-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:1px;}
+  .lb-metric{text-align:right;}
+  .lb-metric .v{font-size:14px;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums;}
+  .lb-metric .l{font-size:10.5px;color:var(--ink-3);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:1px;}
+
+  /* timeline */
+  .timeline{margin-top:6px;position:relative;padding-left:6px;}
+  .tl-item{position:relative;display:flex;gap:14px;padding-bottom:18px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-rail{position:relative;flex-shrink:0;width:28px;display:flex;justify-content:center;}
+  .tl-dot{
+    width:28px;height:28px;border-radius:9px;background:var(--surface-2);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-2);position:relative;z-index:1;flex-shrink:0;
+  }
+  .tl-dot .ico{width:14px;height:14px;}
+  .tl-item.is-new .tl-dot{background:var(--green-50);border-color:#CFE9D6;color:var(--green-600);}
+  .tl-item.is-comp .tl-dot{background:var(--blue-bg);border-color:#CFDDF6;color:var(--blue);}
+  .tl-item.is-warn .tl-dot{background:var(--amber-bg);border-color:#EFDCB1;color:var(--amber);}
+  .tl-item.is-mgr .tl-dot{background:var(--violet-bg);border-color:#DDD3F4;color:var(--violet);}
+  .tl-line{position:absolute;top:30px;bottom:-4px;left:50%;width:2px;margin-left:-1px;background:var(--border);}
+  .tl-item:last-child .tl-line{display:none;}
+  .tl-body{padding-top:2px;flex:1;min-width:0;}
+  .tl-date{font-size:11.5px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;}
+  .tl-text{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:1px;letter-spacing:-.1px;line-height:1.4;}
+  .tl-text .who{color:var(--green-700);}
+  .tl-text .br-name{color:var(--blue);}
+  .tl-meta{font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.4;}
+
+  .demo-switcher{position:fixed;right:22px;bottom:22px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+  .demo-switcher-panel{
+    display:none;min-width:220px;border:1px solid var(--border);border-radius:14px;
+    background:rgba(255,255,255,.96);box-shadow:var(--shadow-md);padding:8px;backdrop-filter:blur(10px);
+  }
+  .demo-switcher:hover .demo-switcher-panel,.demo-switcher:focus-within .demo-switcher-panel{display:flex;flex-direction:column;gap:6px;}
+  .demo-link{
+    display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+    border-radius:10px;padding:10px 11px;font-size:13px;font-weight:800;
+  }
+  .demo-link:hover,.demo-link.is-current{background:var(--surface-2);}
+  .demo-link .ico,.demo-switcher-main .ico{width:17px;height:17px;}
+  .demo-switcher-main{
+    display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;
+    padding:12px 15px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:800;
+    box-shadow:var(--shadow-md);cursor:pointer;
+  }
+
+  @media (max-width:1100px){
+    .grid-2{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .services{grid-template-columns:repeat(2,1fr);}
+    .net-card .net-body{grid-template-columns:repeat(3,1fr);}
+    .btable .br-head{display:none;}
+    .br-row{grid-template-columns:1fr 1fr;row-gap:8px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="9" height="17" rx="1.5"/><rect x="13" y="9.5" width="7" height="11" rx="1.5"/><path d="M7 7h3M7 10.5h3M7 14h3M7 17.5h3M16 12.5h1M16 16h1"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17M7.5 12.5h6M7.5 15.5h4"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6 6 6-6M4 20h16"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12 21 4.5 13.5 21 11 13l-7.5-1Z"/><path d="m11 13 6-8.5"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 14-5v14L3 14v-4Z"/><path d="M17 9l3-1v8l-3-1M8 14v3a2 2 0 0 0 4 0v-2"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4 4v-4H4v-11Z"/><path d="M8 11h8M8 8h5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3.5 21h17"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.8-2.8 3-4.5 6-4.5s5.2 1.7 6 4.5"/><circle cx="17" cy="8" r="2.5"/><path d="M15.5 14c2.5.2 4.6 1.8 5.5 4.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4 3 7 7 8.5 4-1.5 7-4.5 7-8.5V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.4M12 19.1v2.4M21.5 12h-2.4M4.9 12H2.5M18.7 5.3l-1.7 1.7M7 17l-1.7 1.7M18.7 18.7 17 17M7 7 5.3 5.3"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H15"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arr-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4 4 10-10.5"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5L21 12"/><path d="M3 16.5 12 21l9-4.5"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 10 10l4 4 6-7"/><path d="M15 7h5v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h12l-2.5 4L17 12H5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 9v6l-4-2v-4L3 5Z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5 19.5 10 9 20.5H3.5V15L14 4.5Z"/><path d="m12 6.5 5.5 5.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9.5" r="2.6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3 3.4-5 6.5-5s5.7 2 6.5 5"/><circle cx="17.5" cy="8" r="2.5"/><path d="M16.5 14.5c2.4.4 4.2 2 5 5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-doc-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 4.5 20V5A1.5 1.5 0 0 1 6 3.5Z"/><path d="M13 3.5V9h5M9 14h6M12 11v6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M5.5 18.5l2.8-2.8M15.7 8.3l2.8-2.8"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <a class="brand" href="bank-dashboard.html">
+      <div class="logo">VM</div>
+      <div>
+        <div class="b-name">VerifyMe Global</div>
+        <div class="b-sub">Bank Console</div>
+      </div>
+    </a>
+
+    <!-- BANK CONTEXT (which bank this admin owns) -->
+    <div class="bank-ctx" title="Bank you administer">
+      <div class="bclogo">SBI</div>
+      <div class="bcbody">
+        <div class="bcname">State Bank of India</div>
+        <div class="bcsub"><span class="blip"></span>124 branches · IFSC SBIN</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-section">Workflow</p>
+      <a class="nav-item is-active"><svg class="ico"><use href="#i-grid"/></svg><span class="lbl">Overview</span></a>
+
+      <a class="nav-item parent-open" id="brParent">
+        <svg class="ico"><use href="#i-branch"/></svg>
+        <span class="lbl">Branches</span>
+        <span class="badge muted tnum">124</span>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </a>
+      <div class="subnav open" id="brSub">
+        <a class="sub-item active" href="#branches" data-branch-filter="all"><span class="dot d-on"></span><span class="sub-lbl">All Branches</span><span class="cnt">124</span></a>
+        <a class="sub-item" href="#branches" data-branch-filter="active"><span class="dot d-on"></span><span class="sub-lbl">Active</span><span class="cnt">118</span></a>
+        <a class="sub-item" href="#branches" data-branch-filter="onb"><span class="dot d-pend"></span><span class="sub-lbl">Onboarding</span><span class="cnt">4</span></a>
+        <a class="sub-item" href="#branches" data-branch-filter="susp"><span class="dot d-off"></span><span class="sub-lbl">Suspended</span><span class="cnt">2</span></a>
+      </div>
+
+      <a class="nav-item"><svg class="ico"><use href="#i-apps"/></svg><span class="lbl">Applications</span><span class="badge amber">12</span></a>
+      <a class="nav-item" href="bank-onboarding.html"><svg class="ico"><use href="#i-import"/></svg><span class="lbl">Import Data</span></a>
+
+      <p class="nav-section">Engagement</p>
+      <a class="nav-item"><svg class="ico"><use href="#i-megaphone"/></svg><span class="lbl">Announcements</span><span class="badge">2</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-send"/></svg><span class="lbl">Send Notification</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-msg"/></svg><span class="lbl">Messages</span></a>
+
+      <p class="nav-section">Organisation</p>
+      <a class="nav-item" href="bank-onboarding.html"><svg class="ico"><use href="#i-bank"/></svg><span class="lbl">Bank Profile</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-team"/></svg><span class="lbl">Managers</span><span class="badge muted tnum">247</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-shield"/></svg><span class="lbl">Compliance</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-settings"/></svg><span class="lbl">Settings</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="me-row">
+        <div class="me-av">VI</div>
+        <div>
+          <div class="me-name">Vikram Iyer</div>
+          <div class="me-role">Chief Digital Officer</div>
+        </div>
+      </div>
+      <a class="nav-item"><svg class="ico"><use href="#i-logout"/></svg><span class="lbl">Sign Out</span></a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="wrap">
+
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-head">
+          <div>
+            <div class="h-eyebrow">Good morning, Vikram</div>
+            <h1>Bank Overview <span class="ent">State Bank of India · HQ Mumbai</span></h1>
+            <div class="hero-pills">
+              <span class="pill"><span class="blip"></span>Network healthy</span>
+              <span class="pill lime"><span class="blip"></span>2,847 verifications this month</span>
+              <span class="pill neutral"><svg class="ico"><use href="#i-shield"/></svg>Compliance: clear</span>
+              <span class="pill neutral"><svg class="ico"><use href="#i-clock"/></svg>Avg SLA 19h</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-ghost" href="bank-onboarding.html"><svg class="ico"><use href="#i-import"/></svg>Import CSV</a>
+            <a class="btn btn-primary" href="bank-onboarding.html"><svg class="ico"><use href="#i-plus"/></svg>Add Branch</a>
+          </div>
+        </div>
+
+        <div class="hero-attn">
+          <div class="attn-num tnum">4</div>
+          <div class="ha-body">
+            <div class="ha-title">4 branches need your attention</div>
+            <div class="ha-sub"><strong>2 branches</strong> are mid-onboarding (docs pending), <strong>1 branch</strong> has its compliance review due tomorrow, and the <strong>Bengaluru — Indiranagar</strong> branch needs a primary manager assigned.</div>
+          </div>
+          <a class="btn btn-dark btn-sm" href="#branches">Review all<svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="stats">
+        <div class="card stat tint-plain">
+          <div class="s-top">
+            <span class="s-label">Total Branches</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-branch"/></svg></span>
+          </div>
+          <div class="s-num tnum">124</div>
+          <div class="s-foot"><span class="trend up"><svg class="ico"><use href="#i-trend"/></svg>+3</span>added this month</div>
+        </div>
+
+        <div class="card stat tint-blue">
+          <div class="s-top">
+            <span class="s-label">Active Applications</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-apps"/></svg></span>
+          </div>
+          <div class="s-num tnum">3,847</div>
+          <div class="s-foot"><span class="trend up"><svg class="ico"><use href="#i-trend"/></svg>+18%</span>vs last month</div>
+        </div>
+
+        <div class="card stat tint-green">
+          <div class="s-top">
+            <span class="s-label">Approval Rate</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-check-c"/></svg></span>
+          </div>
+          <div class="s-num tnum">78<span class="unit">%</span></div>
+          <div class="s-foot"><span class="trend up"><svg class="ico"><use href="#i-trend"/></svg>+4 pp</span>network average</div>
+        </div>
+
+        <div class="card stat tint-amber">
+          <div class="s-top">
+            <span class="s-label">Verified Customers</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-users"/></svg></span>
+          </div>
+          <div class="s-num tnum">18.5<span class="unit">K</span></div>
+          <div class="s-foot"><strong style="color:var(--ink-2)">Lifetime · across 124 branches</strong></div>
+        </div>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <div class="sec-head" style="margin-top:4px;">
+        <span class="sec-title">Quick Actions</span>
+      </div>
+      <section class="services">
+        <a class="card svc" href="bank-onboarding.html">
+          <div class="v-ico vc-green"><svg class="ico"><use href="#i-plus"/></svg></div>
+          <div class="v-title">Add a Branch<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Single branch, one form</div>
+        </a>
+        <a class="card svc" href="bank-onboarding.html">
+          <div class="v-ico vc-lime"><svg class="ico"><use href="#i-import"/></svg></div>
+          <div class="v-title">Import Branches<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">CSV — up to 5,000 rows</div>
+        </a>
+        <a class="card svc">
+          <div class="v-ico vc-blue"><svg class="ico"><use href="#i-mail"/></svg></div>
+          <div class="v-title">Invite Managers<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Across many branches</div>
+        </a>
+        <a class="card svc">
+          <div class="v-ico vc-violet"><svg class="ico"><use href="#i-megaphone"/></svg></div>
+          <div class="v-title">Announcement<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Reach all branches</div>
+        </a>
+      </section>
+
+      <!-- BRANCHES TABLE -->
+      <section class="card card-pad" id="branches">
+        <div class="sec-head" style="margin-bottom:14px;">
+          <div>
+            <span class="sec-title">Branches</span>
+            <span style="color:var(--ink-3);font-weight:600;font-size:13px;margin-left:8px;">124 total · 118 active</span>
+          </div>
+          <div class="tabs" id="brTabs">
+            <button class="tab active" data-filter="all">All <span class="tab-cnt">124</span></button>
+            <button class="tab" data-filter="active">Active <span class="tab-cnt">118</span></button>
+            <button class="tab" data-filter="onb">Onboarding <span class="tab-cnt">4</span></button>
+            <button class="tab" data-filter="susp">Suspended <span class="tab-cnt">2</span></button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input placeholder="Search by branch name, IFSC, city or manager…" />
+          </div>
+          <button class="filter-chip"><svg class="ico"><use href="#i-pin"/></svg>Region<svg class="dn"><use href="#i-chev"/></svg></button>
+          <button class="filter-chip"><svg class="ico"><use href="#i-filter"/></svg>Status<svg class="dn"><use href="#i-chev"/></svg></button>
+          <button class="filter-chip"><svg class="ico"><use href="#i-clock"/></svg>Last 30 days</button>
+        </div>
+
+        <div class="btable">
+          <div class="br-head">
+            <div>Branch</div>
+            <div>City &amp; Region</div>
+            <div>Manager</div>
+            <div>Active Apps</div>
+            <div>Approval Rate</div>
+            <div>Status</div>
+            <div style="text-align:right">Actions</div>
+          </div>
+
+          <!-- Row 1 -->
+          <a class="br-row" href="branch-dashboard.html" data-status="active">
+            <div class="br-name">
+              <div class="br-logo">MG·M</div>
+              <div class="br-info">
+                <div class="br-title">MG Road, Mumbai</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0001234</span>Opened 2018</div>
+              </div>
+            </div>
+            <div class="br-city">Mumbai<span class="city-sub">West · Maharashtra</span></div>
+            <div class="br-mgr">
+              <div class="av">PS</div>
+              <div class="mn">Priya Sharma<span class="role">Branch Manager</span></div>
+            </div>
+            <div class="br-apps tnum">47<span class="apps-sub">12 in review</span></div>
+            <div class="br-rate">
+              <div class="num">82%</div>
+              <div class="bar"><div class="fill" style="width:82%"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status live"><span class="sd"></span>Active</span>
+              <span class="last-act">Active just now</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Open<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <!-- Row 2 -->
+          <a class="br-row" href="branch-dashboard.html" data-status="active">
+            <div class="br-name">
+              <div class="br-logo g2">CP·D</div>
+              <div class="br-info">
+                <div class="br-title">Connaught Place, Delhi</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0000691</span>Opened 1965</div>
+              </div>
+            </div>
+            <div class="br-city">New Delhi<span class="city-sub">North · Delhi NCR</span></div>
+            <div class="br-mgr">
+              <div class="av v2">AM</div>
+              <div class="mn">Arjun Malhotra<span class="role">Senior Manager</span></div>
+            </div>
+            <div class="br-apps tnum">63<span class="apps-sub">19 in review</span></div>
+            <div class="br-rate">
+              <div class="num">86%</div>
+              <div class="bar"><div class="fill" style="width:86%"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status live"><span class="sd"></span>Active</span>
+              <span class="last-act">Active · 4 min ago</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Open<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <!-- Row 3 -->
+          <a class="br-row" href="branch-dashboard.html" data-status="active">
+            <div class="br-name">
+              <div class="br-logo g3">IND·B</div>
+              <div class="br-info">
+                <div class="br-title">Indiranagar, Bengaluru</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0040139</span>Opened 2009</div>
+              </div>
+            </div>
+            <div class="br-city">Bengaluru<span class="city-sub">South · Karnataka</span></div>
+            <div class="br-mgr">
+              <div class="av empty">?</div>
+              <div class="mn" style="color:var(--amber)">Unassigned<span class="role" style="color:var(--ink-3)">Needs primary manager</span></div>
+            </div>
+            <div class="br-apps tnum">38<span class="apps-sub">9 in review</span></div>
+            <div class="br-rate fair">
+              <div class="num">68%</div>
+              <div class="bar"><div class="fill" style="width:68%"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status pend"><span class="sd"></span>Action needed</span>
+              <span class="last-act">Last 2 days ago</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Open<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <!-- Row 4 -->
+          <a class="br-row" href="branch-dashboard.html" data-status="active">
+            <div class="br-name">
+              <div class="br-logo g4">JBN·H</div>
+              <div class="br-info">
+                <div class="br-title">Jubilee Hills, Hyderabad</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0020447</span>Opened 2012</div>
+              </div>
+            </div>
+            <div class="br-city">Hyderabad<span class="city-sub">South · Telangana</span></div>
+            <div class="br-mgr">
+              <div class="av v3">RN</div>
+              <div class="mn">Rohan Naidu<span class="role">Branch Manager</span></div>
+            </div>
+            <div class="br-apps tnum">52<span class="apps-sub">14 in review</span></div>
+            <div class="br-rate">
+              <div class="num">79%</div>
+              <div class="bar"><div class="fill" style="width:79%"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status live"><span class="sd"></span>Active</span>
+              <span class="last-act">Active · 12 min ago</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Open<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <!-- Row 5 -->
+          <a class="br-row" href="branch-dashboard.html" data-status="active">
+            <div class="br-name">
+              <div class="br-logo g5">PB·K</div>
+              <div class="br-info">
+                <div class="br-title">Park Street, Kolkata</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0000094</span>Opened 1971</div>
+              </div>
+            </div>
+            <div class="br-city">Kolkata<span class="city-sub">East · West Bengal</span></div>
+            <div class="br-mgr">
+              <div class="av v4">SB</div>
+              <div class="mn">Sayan Basu<span class="role">Branch Manager</span></div>
+            </div>
+            <div class="br-apps tnum">29<span class="apps-sub">7 in review</span></div>
+            <div class="br-rate">
+              <div class="num">74%</div>
+              <div class="bar"><div class="fill" style="width:74%"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status live"><span class="sd"></span>Active</span>
+              <span class="last-act">Active · 1 hr ago</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Open<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <!-- Row 6 — Onboarding -->
+          <a class="br-row" href="branch-dashboard.html" data-status="onb">
+            <div class="br-name">
+              <div class="br-logo g6">SAL·A</div>
+              <div class="br-info">
+                <div class="br-title">Salt Lake, Ahmedabad</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0060218</span>Pending IFSC activation</div>
+              </div>
+            </div>
+            <div class="br-city">Ahmedabad<span class="city-sub">West · Gujarat</span></div>
+            <div class="br-mgr">
+              <div class="av v5">DP</div>
+              <div class="mn">Devansh Patel<span class="role">Manager designate</span></div>
+            </div>
+            <div class="br-apps tnum" style="color:var(--ink-3)">—<span class="apps-sub">Not live yet</span></div>
+            <div class="br-rate">
+              <div class="num" style="color:var(--ink-3)">—</div>
+              <div class="bar"><div class="fill" style="width:25%;background:#CFDDF6"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status onb"><span class="sd"></span>Onboarding · 2/5</span>
+              <span class="last-act">Docs pending</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Continue<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <!-- Row 7 — Suspended -->
+          <a class="br-row" href="branch-dashboard.html" data-status="susp">
+            <div class="br-name">
+              <div class="br-logo g4">ANJ·P</div>
+              <div class="br-info">
+                <div class="br-title">Anjuna, Panaji</div>
+                <div class="br-sub"><span class="ifsc tnum">SBIN0008812</span>Suspended 28 May</div>
+              </div>
+            </div>
+            <div class="br-city">Panaji<span class="city-sub">West · Goa</span></div>
+            <div class="br-mgr">
+              <div class="av v2">KD</div>
+              <div class="mn">Kiran D'Souza<span class="role">Branch Manager</span></div>
+            </div>
+            <div class="br-apps tnum" style="color:var(--ink-3)">0<span class="apps-sub">Paused</span></div>
+            <div class="br-rate poor">
+              <div class="num">54%</div>
+              <div class="bar"><div class="fill" style="width:54%"></div></div>
+            </div>
+            <div class="br-status">
+              <span class="status susp"><span class="sd"></span>Suspended</span>
+              <span class="last-act">Compliance hold</span>
+            </div>
+            <div class="br-actions">
+              <button class="icon-btn" title="Edit"><svg class="ico"><use href="#i-edit"/></svg></button>
+              <span class="open-link">Open<svg class="ico"><use href="#i-chev-r"/></svg></span>
+            </div>
+          </a>
+
+          <div class="btable-foot">
+            <span>Showing 7 of 124 branches</span>
+            <div class="pager">
+              <button><svg class="ico" style="width:13px;height:13px"><use href="#i-chev-l"/></svg></button>
+              <button class="cur">1</button>
+              <button>2</button>
+              <button>3</button>
+              <span style="padding:0 4px;color:var(--ink-3)">…</span>
+              <button>18</button>
+              <button><svg class="ico" style="width:13px;height:13px"><use href="#i-chev-r"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NETWORK BY REGION -->
+      <section class="card card-pad net-card">
+        <div class="sec-head" style="margin-bottom:2px;">
+          <div>
+            <span class="sec-title">Network across India</span>
+            <div style="color:var(--ink-3);font-size:12.5px;font-weight:600;margin-top:2px;">124 branches across 6 regions</div>
+          </div>
+          <a class="sec-link">View on map<svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="net-body">
+          <div class="net-cell is-most">
+            <div class="nc-region">North</div>
+            <div class="nc-num">38</div>
+            <div class="nc-sub">31% of network</div>
+            <div class="nc-bar"><div class="nc-fill" style="width:100%"></div></div>
+          </div>
+          <div class="net-cell">
+            <div class="nc-region">West</div>
+            <div class="nc-num">29</div>
+            <div class="nc-sub">23% of network</div>
+            <div class="nc-bar"><div class="nc-fill" style="width:77%"></div></div>
+          </div>
+          <div class="net-cell">
+            <div class="nc-region">South</div>
+            <div class="nc-num">26</div>
+            <div class="nc-sub">21% of network</div>
+            <div class="nc-bar"><div class="nc-fill" style="width:68%"></div></div>
+          </div>
+          <div class="net-cell">
+            <div class="nc-region">East</div>
+            <div class="nc-num">18</div>
+            <div class="nc-sub">15% of network</div>
+            <div class="nc-bar"><div class="nc-fill" style="width:47%"></div></div>
+          </div>
+          <div class="net-cell">
+            <div class="nc-region">Central</div>
+            <div class="nc-num">9</div>
+            <div class="nc-sub">7% of network</div>
+            <div class="nc-bar"><div class="nc-fill" style="width:24%"></div></div>
+          </div>
+          <div class="net-cell">
+            <div class="nc-region">North-East</div>
+            <div class="nc-num">4</div>
+            <div class="nc-sub">3% of network</div>
+            <div class="nc-bar"><div class="nc-fill" style="width:10%"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-COL: LEADERBOARD + RECENT ACTIVITY -->
+      <div class="grid-2">
+
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:6px;">
+            <div>
+              <span class="sec-title">Top performing branches</span>
+              <div style="color:var(--ink-3);font-size:12.5px;font-weight:600;margin-top:2px;">Ranked by approval rate this month</div>
+            </div>
+            <a class="sec-link">All branches<svg class="ico"><use href="#i-arrow"/></svg></a>
+          </div>
+
+          <div class="lb-row">
+            <div class="lb-rank gold">1</div>
+            <div class="lb-body">
+              <div class="lb-name">Connaught Place, Delhi</div>
+              <div class="lb-sub">SBIN0000691 · 63 active apps</div>
+            </div>
+            <div class="lb-metric"><div class="v">86%</div><div class="l">Approval</div></div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">2</div>
+            <div class="lb-body">
+              <div class="lb-name">MG Road, Mumbai</div>
+              <div class="lb-sub">SBIN0001234 · 47 active apps</div>
+            </div>
+            <div class="lb-metric"><div class="v">82%</div><div class="l">Approval</div></div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">3</div>
+            <div class="lb-body">
+              <div class="lb-name">Jubilee Hills, Hyderabad</div>
+              <div class="lb-sub">SBIN0020447 · 52 active apps</div>
+            </div>
+            <div class="lb-metric"><div class="v">79%</div><div class="l">Approval</div></div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">4</div>
+            <div class="lb-body">
+              <div class="lb-name">Park Street, Kolkata</div>
+              <div class="lb-sub">SBIN0000094 · 29 active apps</div>
+            </div>
+            <div class="lb-metric"><div class="v">74%</div><div class="l">Approval</div></div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">5</div>
+            <div class="lb-body">
+              <div class="lb-name">T. Nagar, Chennai</div>
+              <div class="lb-sub">SBIN0001712 · 34 active apps</div>
+            </div>
+            <div class="lb-metric"><div class="v">71%</div><div class="l">Approval</div></div>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:14px;">
+            <span class="sec-title">Recent activity</span>
+            <a class="sec-link">All events<svg class="ico"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="timeline">
+            <div class="tl-item is-new">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-plus"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Today, 11:32</div>
+                <div class="tl-text"><span class="br-name">Salt Lake, Ahmedabad</span> added to network</div>
+                <div class="tl-meta">By Vikram Iyer · awaiting IFSC activation from RBI</div>
+              </div>
+            </div>
+            <div class="tl-item is-mgr">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-team"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Today, 09:14</div>
+                <div class="tl-text">Manager invite sent to <span class="who">3 candidates</span> for Indiranagar branch</div>
+                <div class="tl-meta">By Vikram Iyer</div>
+              </div>
+            </div>
+            <div class="tl-item is-comp">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-shield"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Yesterday, 17:48</div>
+                <div class="tl-text">Quarterly compliance review filed for <span class="br-name">North region</span></div>
+                <div class="tl-meta">38 branches · 0 findings · auto-filed by VerifyMe</div>
+              </div>
+            </div>
+            <div class="tl-item is-warn">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-warn"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Yesterday, 14:02</div>
+                <div class="tl-text"><span class="br-name">Anjuna, Panaji</span> suspended pending review</div>
+                <div class="tl-meta">Repeated SLA breaches · compliance hold</div>
+              </div>
+            </div>
+            <div class="tl-item is-new">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-import"/></svg></div></div>
+              <div class="tl-body">
+                <div class="tl-date">10 Jun</div>
+                <div class="tl-text">Imported <span class="who">12 new branches</span> via CSV</div>
+                <div class="tl-meta">Tamil Nadu region · all validated against RBI registry</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="demo-switcher" aria-label="Demo dashboard switcher">
+  <div class="demo-switcher-panel">
+    <a class="demo-link" href="user-dashboard.html"><svg class="ico"><use href="#i-user"/></svg>User Dashboard</a>
+    <a class="demo-link is-current" href="bank-dashboard.html"><svg class="ico"><use href="#i-bank"/></svg>Bank Admin Dashboard</a>
+    <a class="demo-link" href="branch-dashboard.html"><svg class="ico"><use href="#i-grid"/></svg>Bank Manager Dashboard</a>
+  </div>
+  <button class="demo-switcher-main" type="button"><svg class="ico"><use href="#i-grid"/></svg>Demo Switch</button>
+</div>
+
+<script>
+(function(){
+  // Branches subnav toggle
+  const brParent = document.getElementById('brParent');
+  const brSub = document.getElementById('brSub');
+  if(brParent && brSub){
+    brParent.addEventListener('click', e => {
+      e.preventDefault();
+      brParent.classList.toggle('parent-open');
+      brSub.classList.toggle('open');
+    });
+  }
+  // Sub-item active state
+  document.querySelectorAll('#brSub .sub-item').forEach(s => {
+    s.addEventListener('click', e => {
+      e.preventDefault();
+      const filter = s.dataset.branchFilter;
+      if(filter){
+        syncBranchFilter(filter);
+        applyBranchFilter(filter);
+        document.getElementById('branches')?.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    });
+  });
+  function applyBranchFilter(filter){
+    document.querySelectorAll('.br-row[data-status]').forEach(row => {
+      const show = filter === 'all' || row.dataset.status === filter;
+      row.classList.toggle('is-hidden', !show);
+    });
+  }
+  function syncBranchFilter(filter){
+    document.querySelectorAll('#brSub .sub-item[data-branch-filter]').forEach(item => {
+      item.classList.toggle('active', item.dataset.branchFilter === filter);
+    });
+    document.querySelectorAll('#brTabs .tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.filter === filter);
+    });
+  }
+  // Tabs
+  document.querySelectorAll('#brTabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const filter = t.dataset.filter || 'all';
+      syncBranchFilter(filter);
+      applyBranchFilter(filter);
+    });
+  });
+  applyBranchFilter('all');
+})();
+</script>
+</body>
+</html>

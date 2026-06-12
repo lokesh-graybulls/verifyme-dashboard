@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyMe Global — Application Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F4F6F1;
+    --surface:#FFFFFF;
+    --surface-2:#FBFCFA;
+    --border:#E7EAE2;
+    --border-soft:#EEF1EA;
+    --ink:#16211B;
+    --ink-2:#5B6B60;
+    --ink-3:#8C988E;
+    --green-700:#177045;
+    --green-600:#1B8A50;
+    --green-500:#27A862;
+    --green-50:#E8F5ED;
+    --lime:#C8F24F;
+    --lime-deep:#A9D838;
+    --amber:#B7791F;
+    --amber-bg:#FBF1DC;
+    --amber-line:#EBA92E;
+    --blue:#2D6CDF;
+    --blue-bg:#E9F0FD;
+    --rose:#C0413C;
+    --rose-bg:#FBEBEA;
+    --slate-bg:#EEF1ED;
+    --violet:#6D4FD0;
+    --violet-bg:#EFEAFB;
+    --shadow-sm:0 1px 2px rgba(20,40,25,.05), 0 1px 3px rgba(20,40,25,.04);
+    --shadow-md:0 6px 20px -8px rgba(20,45,28,.18), 0 2px 6px rgba(20,45,28,.05);
+    --radius:16px;
+    --radius-lg:20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    font-size:15px;line-height:1.5;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  /* ============ APP SHELL + SIDEBAR ============ */
+  .app{display:grid;grid-template-columns:264px 1fr;min-height:100vh;}
+  .main{min-width:0;}
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+    padding:18px 14px 14px;
+  }
+  .sidebar .brand{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 8px 16px;text-decoration:none;color:var(--ink);
+  }
+  .sidebar .brand .logo{
+    width:42px;height:42px;border-radius:12px;
+    background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;
+    color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);
+    flex-shrink:0;
+  }
+  .sidebar .brand .b-name{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;}
+  .sidebar .brand .b-sub{font-size:11.5px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+  .branch-ctx{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 11px;margin:0 4px 10px;
+    border:1px solid var(--border);background:var(--surface-2);
+    border-radius:11px;cursor:pointer;transition:.15s;
+  }
+  .branch-ctx:hover{border-color:#D6DDCE;background:#fff;}
+  .branch-ctx .bclogo{
+    width:32px;height:32px;border-radius:8px;flex-shrink:0;background:#fff;
+    border:1px solid var(--border);font-weight:800;font-size:10.5px;color:#1A3E8C;
+    display:flex;align-items:center;justify-content:center;letter-spacing:-.3px;line-height:1;
+  }
+  .branch-ctx .bcbody{flex:1;min-width:0;}
+  .branch-ctx .bcname{font-weight:700;font-size:13px;letter-spacing:-.2px;line-height:1.2;}
+  .branch-ctx .bcsub{font-size:11px;color:var(--ink-3);font-weight:500;margin-top:1px;font-variant-numeric:tabular-nums;}
+  .branch-ctx .bcswap{width:14px;height:14px;color:var(--ink-3);flex-shrink:0;}
+  .nav{flex:1;overflow-y:auto;padding-top:4px;}
+  .nav::-webkit-scrollbar{width:0;}
+  .nav-section{
+    font-size:10.5px;font-weight:700;letter-spacing:.9px;
+    text-transform:uppercase;color:var(--ink-3);
+    padding:14px 10px 6px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:10px;
+    color:var(--ink-2);font-weight:500;font-size:14.5px;
+    text-decoration:none;cursor:pointer;
+    position:relative;transition:background .15s, color .15s;
+  }
+  .nav-item:hover{background:var(--surface-2);color:var(--ink);}
+  .nav-item.is-active{background:var(--green-50);color:var(--green-700);font-weight:700;}
+  .nav-item.is-active .ico{color:var(--green-600);}
+  .nav-item .ico{width:19px;height:19px;flex-shrink:0;color:var(--ink-3);transition:color .15s;}
+  .nav-item:hover .ico{color:var(--ink-2);}
+  .nav-item .lbl{flex:1;}
+  .nav-item .chev{width:15px;height:15px;color:var(--ink-3);transition:transform .22s ease;}
+  .nav-item.parent-open{color:var(--ink);font-weight:600;}
+  .nav-item.parent-open .ico{color:var(--green-600);}
+  .nav-item.parent-open .chev{transform:rotate(180deg);}
+  .nav-item.parent-open.is-active{color:var(--green-700);font-weight:700;}
+  .subnav{
+    padding:2px 0 4px 0;margin-left:26px;border-left:1.5px solid var(--border);
+    overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .26s ease, opacity .2s ease;
+  }
+  .subnav.open{max-height:380px;opacity:1;}
+  .sub-item{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 10px 7px 14px;margin-left:-1.5px;
+    color:var(--ink-2);font-weight:500;font-size:14px;
+    text-decoration:none;border-radius:0 9px 9px 0;cursor:pointer;
+    border-left:1.5px solid transparent;transition:.15s;
+  }
+  .sub-item .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex-shrink:0;}
+  .sub-item .sub-lbl{flex:1;}
+  .sub-item .cnt{
+    font-size:11px;font-weight:700;color:var(--ink-3);
+    background:var(--surface-2);border:1px solid var(--border);
+    min-width:20px;height:19px;border-radius:7px;padding:0 6px;
+    display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+  }
+  .sub-item:hover{color:var(--ink);}
+  .sub-item.active{
+    color:var(--green-700);font-weight:700;
+    border-left-color:var(--green-600);
+    background:linear-gradient(90deg, var(--green-50), transparent);
+  }
+  .sub-item.active .dot{background:var(--green-600);box-shadow:0 0 0 3px rgba(39,168,98,.16);}
+  .sub-item.active .cnt{background:#fff;border-color:#CFE9D6;color:var(--green-700);}
+  .sub-item .dot.d-new{background:var(--blue);}
+  .sub-item .dot.d-rev{background:var(--amber-line);}
+  .sub-item .dot.d-doc{background:var(--violet);}
+  .sub-item .dot.d-appr{background:var(--green-500);}
+  .sub-item .dot.d-rej{background:var(--rose);}
+  .side-foot{border-top:1px solid var(--border-soft);padding-top:10px;margin-top:6px;}
+  .me-row{display:flex;align-items:center;gap:10px;padding:9px 8px 12px;}
+  .me-av{
+    width:36px;height:36px;border-radius:50%;background:var(--green-700);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  }
+  .me-name{font-size:13.5px;font-weight:800;letter-spacing:-.2px;}
+  .me-role{font-size:12px;color:var(--ink-3);font-weight:500;margin-top:1px;}
+
+  /* ============ TOP BAR ============ */
+  .topbar{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:14px 24px;display:flex;align-items:center;gap:18px;
+    position:sticky;top:0;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:11px;}
+  .brand .logo{
+    width:38px;height:38px;border-radius:11px;background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;letter-spacing:.5px;color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);flex-shrink:0;
+  }
+  .brand .b-name{font-weight:800;font-size:14.5px;letter-spacing:-.2px;line-height:1.15;}
+  .brand .b-sub{font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+  .crumb{
+    flex:1;display:flex;align-items:center;gap:10px;color:var(--ink-3);font-size:13px;font-weight:600;
+  }
+  .crumb a{color:var(--ink-3);text-decoration:none;}
+  .crumb a:hover{color:var(--ink);}
+  .crumb .sep{color:var(--ink-3);opacity:.5;}
+  .crumb .cur{color:var(--ink);}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    color:var(--ink-2);font-weight:700;font-size:13.5px;
+    padding:6px 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface);
+    transition:.15s;
+  }
+  .back-link:hover{background:var(--surface-2);color:var(--ink);border-color:#d6dccf;}
+  .back-link .ico{width:14px;height:14px;}
+  .branch-tag{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 11px;
+    border-radius:9px;border:1px solid var(--border);background:var(--surface-2);
+    font-size:12.5px;font-weight:700;color:var(--ink-2);
+  }
+  .branch-tag .bg{
+    width:22px;height:22px;border-radius:6px;background:#fff;border:1px solid var(--border);
+    font-weight:800;font-size:9px;color:#1A3E8C;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ============ LAYOUT ============ */
+  .page{padding:24px 24px 60px;}
+  .wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:18px;}
+
+  /* ============ PAGE HEADER ============ */
+  .ph{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);
+    padding:22px 26px;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+    position:relative;overflow:hidden;
+  }
+  .ph::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(80% 100% at 100% 0%, rgba(200,242,79,.14), transparent 50%),
+      radial-gradient(80% 130% at 0% 100%, rgba(39,168,98,.08), transparent 50%);
+  }
+  .ph > *{position:relative;z-index:1;}
+  .ph-left{display:flex;align-items:flex-start;gap:18px;flex:1;min-width:0;}
+  .ph-av{
+    width:64px;height:64px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#1B8A50,#0E5430);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:22px;letter-spacing:-.5px;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.18);
+  }
+  .ph-meta{min-width:0;flex:1;}
+  .ph-row1{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;}
+  .ph-id{
+    font-size:11.5px;font-weight:800;color:var(--ink-3);
+    background:var(--surface);border:1px solid var(--border);
+    padding:3px 9px;border-radius:7px;font-variant-numeric:tabular-nums;letter-spacing:.4px;
+  }
+  .src{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--surface-2);border:1px solid var(--border);
+    padding:3px 9px;border-radius:7px;font-weight:700;color:var(--ink-2);font-size:11.5px;
+  }
+  .src.link{background:var(--violet-bg);border-color:#DDD3F4;color:var(--violet);}
+  .src .ico{width:12px;height:12px;}
+  .ph h1{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:2px 0 6px;}
+  .ph-sub{color:var(--ink-2);font-size:14.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ph-sub .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-3);}
+  .ph-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;}
+  .status-big{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap;
+  }
+  .status-big .sd{width:8px;height:8px;border-radius:50%;}
+  .status-big.prog{background:var(--blue-bg);color:var(--blue);} .status-big.prog .sd{background:var(--blue);}
+  .status-big.docs{background:var(--amber-bg);color:var(--amber);} .status-big.docs .sd{background:var(--amber-line);}
+  .status-big.appr{background:var(--green-50);color:var(--green-700);} .status-big.appr .sd{background:var(--green-500);}
+  .status-big.rej{background:var(--rose-bg);color:var(--rose);} .status-big.rej .sd{background:var(--rose);}
+  .status-big.new{background:var(--violet-bg);color:var(--violet);} .status-big.new .sd{background:var(--violet);}
+  .ph-actions{display:flex;gap:8px;}
+
+  /* Stepper (bank-side progress) */
+  .review-stepper{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);box-shadow:var(--shadow-sm);
+    padding:18px 26px;
+  }
+  .stepper{display:flex;align-items:center;gap:0;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;gap:7px;}
+  .step .sdot{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;z-index:1;flex-shrink:0;
+  }
+  .step .sdot .ico{width:12px;height:12px;color:#fff;}
+  .step .slabel{font-size:11.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;text-align:center;line-height:1.2;}
+  .step .sconn{position:absolute;top:11px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .step:last-child .sconn{display:none;}
+  .step.done .sdot{background:var(--green-500);border-color:var(--green-500);}
+  .step.done .sconn{background:var(--green-500);}
+  .step.done .slabel{color:var(--green-700);font-weight:700;}
+  .step.current .sdot{background:#fff;border-color:var(--blue);box-shadow:0 0 0 4px rgba(45,108,223,.13);}
+  .step.current .sdot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);}
+  .step.current .slabel{color:var(--blue);font-weight:800;}
+
+  /* ============ TWO-COLUMN BODY ============ */
+  .body{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0;}
+  .col.sticky{position:sticky;top:88px;}
+
+  /* card base */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
+  .card-pad{padding:20px 22px;}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .sec-title{font-size:16px;font-weight:800;letter-spacing:-.3px;}
+  .sec-title .cnt{font-size:12.5px;font-weight:700;color:var(--ink-3);margin-left:7px;background:var(--surface-2);border:1px solid var(--border);padding:1px 8px;border-radius:8px;}
+
+  /* Customer / Application summary key-values */
+  .kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .kv{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:11px;padding:11px 14px;}
+  .kv .k{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3);}
+  .kv .v{font-size:14.5px;font-weight:700;color:var(--ink);margin-top:3px;letter-spacing:-.1px;}
+  .kv .v.tnum{font-variant-numeric:tabular-nums;}
+
+  /* small inline chip in customer card */
+  .ic-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--border);padding:1px 8px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--ink-2);}
+
+  /* ============ DOCUMENTS ============ */
+  .doc{
+    border:1px solid var(--border);border-radius:14px;background:var(--surface);
+    padding:14px 16px;transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .doc + .doc{margin-top:10px;}
+  .doc:hover{border-color:#D6DDCE;box-shadow:var(--shadow-sm);}
+  .doc-top{display:flex;align-items:flex-start;gap:14px;}
+  .doc-thumb{
+    width:54px;height:64px;border-radius:8px;flex-shrink:0;
+    background:linear-gradient(160deg,#FCFCF7,#F0F3EA);
+    border:1px solid var(--border);color:var(--ink-2);
+    display:flex;align-items:center;justify-content:center;position:relative;
+    box-shadow:inset 0 0 0 2px #fff;
+  }
+  .doc-thumb .ico{width:24px;height:24px;color:var(--ink-3);}
+  .doc-thumb::before{
+    content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;
+    background:linear-gradient(135deg, transparent 50%, var(--ink-3) 50%);border-radius:0 2px 0 2px;opacity:.18;
+  }
+  .doc-body{flex:1;min-width:0;}
+  .doc-name{font-weight:800;font-size:15px;letter-spacing:-.2px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .doc-name .v-state{
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;
+  }
+  .v-state.ok{background:var(--green-50);color:var(--green-700);border:1px solid #CFE9D6;}
+  .v-state.pend{background:var(--amber-bg);color:var(--amber);border:1px solid #EFDCB1;}
+  .v-state.rej{background:var(--rose-bg);color:var(--rose);border:1px solid #F2D1CF;}
+  .v-state .ico{width:11px;height:11px;}
+  .doc-meta{color:var(--ink-3);font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .doc-meta .dt{display:inline-flex;align-items:center;gap:4px;}
+  .doc-meta .conf{
+    background:var(--green-50);color:var(--green-700);border:1px solid #CFE9D6;
+    font-weight:700;padding:1px 7px;border-radius:6px;font-size:11.5px;
+  }
+  .doc-meta .conf.warn{background:var(--amber-bg);color:var(--amber);border-color:#EFDCB1;}
+  .doc-actions{display:flex;gap:8px;flex-shrink:0;}
+
+  /* doc-row expanded — comment area / extracted fields */
+  .doc-extras{
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);
+    display:none;
+  }
+  .doc.open .doc-extras{display:block;}
+
+  /* OCR extracted fields */
+  .ocr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+  .ocr-kv{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:9px;padding:8px 11px;}
+  .ocr-kv .k{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);}
+  .ocr-kv .v{font-size:13px;font-weight:700;color:var(--ink);margin-top:2px;letter-spacing:-.1px;font-variant-numeric:tabular-nums;}
+
+  /* comment thread on a doc */
+  .thread{display:flex;flex-direction:column;gap:8px;}
+  .cmt{
+    display:flex;gap:10px;align-items:flex-start;
+    background:var(--surface-2);border:1px solid var(--border-soft);border-radius:11px;
+    padding:10px 12px;
+  }
+  .cmt .cav{
+    width:28px;height:28px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#1B8A50,#0E5430);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:10.5px;
+  }
+  .cmt .cav.b{background:linear-gradient(135deg,#2D6CDF,#0E2C6B);}
+  .cmt .cbody{flex:1;min-width:0;}
+  .cmt-head{font-size:12px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:8px;}
+  .cmt-head .who{color:var(--ink);font-weight:800;}
+  .cmt-head .when{color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;}
+  .cmt-text{font-size:13.5px;color:var(--ink);margin-top:3px;line-height:1.45;}
+
+  .cmt-form{display:flex;gap:8px;margin-top:10px;}
+  .cmt-form input{
+    flex:1;font-family:inherit;font-size:13.5px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:9px 12px;outline:0;
+    transition:.15s;
+  }
+  .cmt-form input:focus{border-color:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.12);}
+  .cmt-form input::placeholder{color:var(--ink-3);}
+
+  /* Buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:inherit;font-weight:700;font-size:14px;
+    border-radius:11px;padding:11px 17px;cursor:pointer;
+    border:1px solid transparent;text-decoration:none;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn .ico{width:17px;height:17px;}
+  .btn-primary{
+    background:linear-gradient(180deg,var(--green-500),var(--green-600));color:#fff;
+    box-shadow:0 2px 8px -1px rgba(27,138,80,.4), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{box-shadow:0 5px 16px -3px rgba(27,138,80,.5);}
+  .btn-dark{background:var(--ink);color:#fff;}
+  .btn-dark:hover{background:#0f1813;}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:var(--shadow-sm);}
+  .btn-ghost:hover{border-color:#d6dccf;background:var(--surface-2);}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px;}
+  .btn-danger{background:linear-gradient(180deg,#D95955,var(--rose));color:#fff;box-shadow:0 2px 8px -1px rgba(192,65,60,.36);}
+  .btn-danger:hover{box-shadow:0 5px 16px -3px rgba(192,65,60,.5);}
+
+  .quick{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:inherit;font-weight:700;font-size:12.5px;
+    color:var(--ink-2);background:var(--surface);border:1px solid var(--border);
+    padding:6px 11px;border-radius:9px;cursor:pointer;transition:.15s;
+  }
+  .quick:hover{border-color:#CFE2C2;color:var(--green-700);}
+  .quick .ico{width:13px;height:13px;}
+  .quick.warn{color:var(--amber);border-color:#EFDCB1;background:var(--amber-bg);}
+  .quick.ok{color:var(--green-700);border-color:#CFE9D6;background:var(--green-50);}
+  .quick.ok:hover{border-color:var(--green-500);}
+  .quick.danger{color:var(--rose);border-color:#F2D1CF;background:var(--rose-bg);}
+  .quick.danger:hover{border-color:var(--rose);}
+
+  /* Internal comments thread */
+  .icmt-form{
+    display:flex;flex-direction:column;gap:8px;margin-top:14px;
+    background:var(--surface-2);border:1px solid var(--border-soft);border-radius:12px;padding:12px;
+  }
+  .icmt-form textarea{
+    width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    background:#fff;border:1px solid var(--border);border-radius:9px;padding:10px 12px;
+    outline:0;resize:vertical;min-height:64px;transition:.15s;
+  }
+  .icmt-form textarea:focus{border-color:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.12);}
+  .icmt-form .row{display:flex;align-items:center;justify-content:space-between;}
+  .visibility{font-size:12px;color:var(--ink-3);font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+  .visibility .ico{width:12px;height:12px;color:var(--ink-3);}
+
+  /* ============ RIGHT SIDEBAR ============ */
+  .decision{
+    padding:20px 22px;
+  }
+  .decision h3{font-size:16px;font-weight:800;letter-spacing:-.3px;margin:0 0 4px;}
+  .decision .sub{color:var(--ink-3);font-size:13px;margin:0 0 16px;}
+  .status-pick{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .sopt{
+    display:flex;align-items:center;gap:11px;
+    border:1.5px solid var(--border);border-radius:11px;background:var(--surface);
+    padding:10px 12px;cursor:pointer;transition:.15s;position:relative;
+  }
+  .sopt:hover{border-color:#CFE2C2;}
+  .sopt input{position:absolute;opacity:0;pointer-events:none;}
+  .sopt .so-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .sopt .so-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:transparent;}
+  .sopt:has(input:checked){border-color:var(--green-500);background:var(--green-50);}
+  .sopt:has(input:checked) .so-dot{border-color:var(--green-600);}
+  .sopt:has(input:checked) .so-dot::after{background:var(--green-600);}
+  .sopt .so-name{font-weight:700;font-size:14px;flex:1;}
+  .sopt .so-pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;}
+  .sopt .so-pill.docs{background:var(--amber-bg);color:var(--amber);}
+  .sopt .so-pill.prog{background:var(--blue-bg);color:var(--blue);}
+  .sopt .so-pill.appr{background:var(--green-50);color:var(--green-700);}
+  .sopt .so-pill.rej{background:var(--rose-bg);color:var(--rose);}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+  .field label{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.2px;}
+  .field textarea, .field input, .field select{
+    width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:10px 12px;outline:0;transition:.15s;
+  }
+  .field textarea:focus,.field input:focus,.field select:focus{border-color:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.12);}
+  .field textarea{resize:vertical;min-height:64px;}
+
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .qa{
+    display:flex;align-items:center;gap:9px;padding:11px 12px;
+    border:1px solid var(--border);border-radius:11px;background:var(--surface);
+    cursor:pointer;transition:.15s;font-family:inherit;text-align:left;
+  }
+  .qa:hover{border-color:#CFE2C2;background:var(--surface-2);}
+  .qa .qa-ico{
+    width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .qa .qa-ico .ico{width:15px;height:15px;}
+  .qa.g .qa-ico{background:var(--green-50);color:var(--green-600);}
+  .qa.b .qa-ico{background:var(--blue-bg);color:var(--blue);}
+  .qa.v .qa-ico{background:var(--violet-bg);color:var(--violet);}
+  .qa.a .qa-ico{background:var(--amber-bg);color:var(--amber);}
+  .qa .qa-text{flex:1;min-width:0;}
+  .qa .qa-name{font-weight:800;font-size:12.5px;line-height:1.15;letter-spacing:-.1px;}
+  .qa .qa-sub{font-size:11px;color:var(--ink-3);margin-top:1px;}
+
+  /* Activity timeline */
+  .timeline{position:relative;}
+  .tl-item{position:relative;display:flex;gap:12px;padding-bottom:16px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-rail{position:relative;flex-shrink:0;width:28px;display:flex;justify-content:center;}
+  .tl-dot{
+    width:28px;height:28px;border-radius:9px;background:var(--surface-2);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-2);position:relative;z-index:1;flex-shrink:0;
+  }
+  .tl-dot .ico{width:14px;height:14px;}
+  .tl-item.is-doc .tl-dot{background:var(--amber-bg);border-color:#EFDCB1;color:var(--amber);}
+  .tl-item.is-status .tl-dot{background:var(--green-50);border-color:#CFE9D6;color:var(--green-600);}
+  .tl-item.is-note .tl-dot{background:var(--blue-bg);border-color:#CFDDF6;color:var(--blue);}
+  .tl-item.is-msg .tl-dot{background:var(--violet-bg);border-color:#DDD3F4;color:var(--violet);}
+  .tl-line{position:absolute;top:30px;bottom:-2px;left:50%;width:2px;margin-left:-1px;background:var(--border);}
+  .tl-item:last-child .tl-line{display:none;}
+  .tl-body{padding-top:2px;flex:1;min-width:0;}
+  .tl-date{font-size:11.5px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;}
+  .tl-text{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:1px;line-height:1.35;}
+  .tl-meta{font-size:12px;color:var(--ink-3);margin-top:2px;}
+
+  /* ============ MODALS ============ */
+  .overlay{
+    position:fixed;inset:0;z-index:80;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(12,22,16,.46);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    opacity:0;visibility:hidden;transition:opacity .22s ease;
+  }
+  .overlay.open{opacity:1;visibility:visible;}
+  .modal{
+    width:100%;max-width:480px;background:var(--surface);
+    border-radius:22px;border:1px solid var(--border);
+    box-shadow:0 30px 70px -20px rgba(12,30,18,.45), 0 8px 24px rgba(12,30,18,.16);
+    padding:26px 26px 22px;position:relative;
+    transform:translateY(12px) scale(.97);opacity:0;
+    transition:transform .26s cubic-bezier(.2,.9,.3,1), opacity .26s;
+  }
+  .overlay.open .modal{transform:none;opacity:1;}
+  .modal.lg{max-width:560px;}
+  .m-close{
+    position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:10px;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink-3);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;
+  }
+  .m-close:hover{background:var(--surface-2);color:var(--ink);border-color:#d6dccf;}
+  .m-close .ico{width:16px;height:16px;}
+  .m-badge{
+    width:50px;height:50px;border-radius:14px;margin-bottom:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .m-badge.g{background:linear-gradient(160deg,#EBF8EE,#DFF3E4);border:1px solid #CFE9D6;color:var(--green-600);}
+  .m-badge.b{background:linear-gradient(160deg,#EAF1FB,#D8E5F8);border:1px solid #CFDDF6;color:var(--blue);}
+  .m-badge.r{background:linear-gradient(160deg,#FBEFEE,#F6DAD8);border:1px solid #F2D1CF;color:var(--rose);}
+  .m-badge.v{background:linear-gradient(160deg,#F1ECFA,#E5DBF5);border:1px solid #DDD3F4;color:var(--violet);}
+  .m-badge .ico{width:24px;height:24px;}
+  .m-title{font-size:21px;font-weight:800;letter-spacing:-.5px;margin:0 0 6px;}
+  .m-sub{color:var(--ink-2);font-size:14px;line-height:1.5;margin:0 0 18px;text-wrap:pretty;}
+
+  /* doc chips picker in Request Document modal */
+  .chip-pick{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+  .chip-pick label{
+    display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+    background:var(--surface);border:1.5px solid var(--border);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--ink-2);transition:.15s;position:relative;
+  }
+  .chip-pick label:hover{border-color:#CFE2C2;}
+  .chip-pick input{position:absolute;opacity:0;pointer-events:none;}
+  .chip-pick label:has(input:checked){background:var(--green-50);border-color:var(--green-500);color:var(--green-700);}
+
+  /* notification channel picker */
+  .seg{
+    display:flex;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:10px;padding:3px;gap:2px;margin-bottom:14px;
+  }
+  .seg label{
+    flex:1;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-2);
+    padding:7px 10px;border-radius:7px;cursor:pointer;position:relative;
+  }
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg label:has(input:checked){background:var(--surface);color:var(--ink);font-weight:800;box-shadow:var(--shadow-sm);}
+
+  .m-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;font-weight:700;font-size:13.5px;
+    padding:11px 18px;border-radius:11px;box-shadow:var(--shadow-md);
+    display:flex;align-items:center;gap:8px;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:90;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast .ico{width:15px;height:15px;color:var(--green-500);}
+
+  /* sticky behavior fallback on smaller heights */
+  @media (max-width:1100px){
+    .body{grid-template-columns:1fr;}
+    .col.sticky{position:static;}
+    .kv-grid{grid-template-columns:1fr;}
+    .ocr{grid-template-columns:1fr 1fr;}
+    .qa-grid{grid-template-columns:1fr;}
+    .ph{flex-direction:column;}
+    .ph-right{align-items:flex-start;width:100%;flex-direction:row;justify-content:space-between;}
+  }
+  @media (max-width:720px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{position:relative;height:auto;}
+    .nav{overflow:visible;}
+    .topbar{padding:12px 16px;}
+    .page{padding:18px 16px 60px;}
+    .ph{padding:18px;}
+    .ph h1{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17M7.5 12.5h6M7.5 15.5h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.4M12 19.1v2.4M21.5 12h-2.4M4.9 12H2.5M18.7 5.3l-1.7 1.7M7 17l-1.7 1.7M18.7 18.7 17 17M7 7 5.3 5.3"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.8-2.8 3-4.5 6-4.5s5.2 1.7 6 4.5"/><circle cx="17" cy="8" r="2.5"/><path d="M15.5 14c2.5.2 4.6 1.8 5.5 4.5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3.5 21h17"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H15"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4 4 10-10.5"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4 4v-4H4v-11Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12 21 4.5 13.5 21 11 13l-7.5-1Z"/><path d="m11 13 6-8.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.7v.1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.7 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12.3 17"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5 19.5 10 9 20.5H3.5V15L14 4.5Z"/><path d="m12 6.5 5.5 5.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h4l1.5 4-2 2a12 12 0 0 0 5.5 5.5l2-2L21 14v4a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4 3 7 7 8.5 4-1.5 7-4.5 7-8.5V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 0 6 2.5 6 6 0 4.5-6 12-6 12s-6-7.5-6-12c0-3.5 2.5-6 6-6Z"/><circle cx="12" cy="9" r="2.2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h12l-2.5 4L17 12H5"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 10 10l4 4 6-7"/><path d="M15 7h5v5"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.5 6.4A9 9 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3 3.6M6.5 7.5A17 17 0 0 0 2 12s3.5 7 10 7c1.5 0 2.8-.3 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="branch-dashboard.html#dashboard">
+      <div class="logo">VM</div>
+      <div>
+        <div class="b-name">VerifyMe Global</div>
+        <div class="b-sub">Branch Console</div>
+      </div>
+    </a>
+
+    <div class="branch-ctx" title="Switch branch">
+      <div class="bclogo">SBI</div>
+      <div class="bcbody">
+        <div class="bcname">MG Road, Mumbai</div>
+        <div class="bcsub">IFSC · SBIN0001234</div>
+      </div>
+      <svg class="bcswap"><use href="#i-swap"/></svg>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-section">Workflow</p>
+      <a class="nav-item" href="branch-dashboard.html#dashboard"><svg class="ico"><use href="#i-grid"/></svg><span class="lbl">Dashboard</span></a>
+      <a class="nav-item parent-open is-active" href="branch-dashboard.html#applications" id="appsParent"><svg class="ico"><use href="#i-apps"/></svg><span class="lbl">Applications</span><svg class="chev"><use href="#i-chev"/></svg></a>
+      <div class="subnav open" id="appsSub">
+        <a class="sub-item" href="branch-dashboard.html#applications-new"><span class="dot d-new"></span><span class="sub-lbl">New</span><span class="cnt">5</span></a>
+        <a class="sub-item active" href="branch-dashboard.html#applications-pending"><span class="dot d-rev"></span><span class="sub-lbl">Pending</span><span class="cnt">12</span></a>
+        <a class="sub-item" href="branch-dashboard.html#applications-rejected"><span class="dot d-rej"></span><span class="sub-lbl">Rejected</span><span class="cnt">2</span></a>
+      </div>
+      <a class="nav-item" href="initiate-application.html"><svg class="ico"><use href="#i-link"/></svg><span class="lbl">Initiate Application</span></a>
+
+      <p class="nav-section">Branch</p>
+      <a class="nav-item" href="branch-dashboard.html#managers"><svg class="ico"><use href="#i-team"/></svg><span class="lbl">Managers</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-settings"/></svg><span class="lbl">Settings</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="me-row">
+        <div class="me-av">PS</div>
+        <div>
+          <div class="me-name">Priya Sharma</div>
+          <div class="me-role">Branch Manager</div>
+        </div>
+      </div>
+      <a class="nav-item"><svg class="ico"><use href="#i-logout"/></svg><span class="lbl">Sign Out</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="crumb">
+    <a href="branch-dashboard.html">Dashboard</a>
+    <span class="sep">/</span>
+    <a href="branch-dashboard.html">Applications</a>
+    <span class="sep">/</span>
+    <span class="cur tnum">VM-2025-1142</span>
+  </div>
+  <span class="branch-tag"><span class="bg">SBI</span>MG Road, Mumbai</span>
+  <a class="back-link" href="branch-dashboard.html"><svg class="ico"><use href="#i-back"/></svg>Back</a>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="wrap">
+
+    <!-- ============ HEADER ============ -->
+    <section class="ph">
+      <div class="ph-left">
+        <div class="ph-av">RK</div>
+        <div class="ph-meta">
+          <div class="ph-row1">
+            <span class="ph-id">VM-2025-1142</span>
+            <span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span>
+            <span class="src" style="background:var(--green-50);color:var(--green-700);border-color:#CFE9D6;"><svg class="ico"><use href="#i-flag"/></svg>High priority</span>
+          </div>
+          <h1>Rajesh Kumar</h1>
+          <div class="ph-sub">
+            <span><strong style="color:var(--ink);font-weight:800;">Home Loan</strong> · ₹ 45,00,000 · 20 yrs</span>
+            <span class="dot"></span>
+            <span>Submitted <span class="tnum">22 May 2026</span></span>
+            <span class="dot"></span>
+            <span>SLA breach in <strong style="color:var(--rose);">6h</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANK-SIDE STEPPER -->
+    <section class="review-stepper">
+      <div class="stepper">
+        <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Received</span></div>
+        <div class="step current"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Under Review</span></div>
+        <div class="step"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Verification</span></div>
+        <div class="step"><span class="sdot"></span><span class="slabel">Decision</span></div>
+      </div>
+    </section>
+
+    <!-- ============ BODY ============ -->
+    <div class="body">
+
+      <!-- LEFT MAIN -->
+      <div class="col">
+
+        <!-- CUSTOMER -->
+        <section class="card card-pad">
+          <div class="sec-head">
+            <div class="sec-title">Customer Details</div>
+            <span class="ic-chip"><svg class="ico" style="width:11px;height:11px;color:var(--green-600);"><use href="#i-shield"/></svg>KYC Verified</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Full Name</div><div class="v">Rajesh Kumar</div></div>
+            <div class="kv"><div class="k">Mobile</div><div class="v tnum">+91 98765 43210</div></div>
+            <div class="kv"><div class="k">Email</div><div class="v">rajesh.kumar@example.com</div></div>
+            <div class="kv"><div class="k">Date of Birth</div><div class="v tnum">14 Aug 1989 · 36 yrs</div></div>
+            <div class="kv"><div class="k">PAN</div><div class="v tnum">AAAPA1234K</div></div>
+            <div class="kv"><div class="k">Aadhaar</div><div class="v tnum">XXXX XXXX 8421</div></div>
+            <div class="kv" style="grid-column:1/-1;"><div class="k">Residential Address</div><div class="v" style="font-weight:600;">B-204, Sea Breeze CHS, Bandra West, Mumbai, MH 400050</div></div>
+            <div class="kv"><div class="k">CIBIL Score</div><div class="v tnum" style="color:var(--green-700);">768 · Very Good</div></div>
+            <div class="kv"><div class="k">Employer</div><div class="v">Infosys Ltd · Senior Engineer</div></div>
+            <div class="kv"><div class="k">Net Monthly Income</div><div class="v tnum">₹ 1,42,000</div></div>
+            <div class="kv"><div class="k">Existing EMIs</div><div class="v tnum">₹ 18,500 /mo</div></div>
+          </div>
+        </section>
+
+        <!-- APPLICATION DETAILS -->
+        <section class="card card-pad">
+          <div class="sec-head">
+            <div class="sec-title">Application Details</div>
+            <a class="quick"><svg class="ico"><use href="#i-edit"/></svg>Edit pre-fill</a>
+          </div>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Product</div><div class="v">Home Loan · Purchase</div></div>
+            <div class="kv"><div class="k">Loan Amount</div><div class="v tnum">₹ 45,00,000</div></div>
+            <div class="kv"><div class="k">Tenure</div><div class="v tnum">20 years</div></div>
+            <div class="kv"><div class="k">Est. EMI</div><div class="v tnum">₹ 39,250 /mo</div></div>
+            <div class="kv"><div class="k">Property Value</div><div class="v tnum">₹ 62,00,000</div></div>
+            <div class="kv"><div class="k">LTV Ratio</div><div class="v tnum">72.6%</div></div>
+            <div class="kv" style="grid-column:1/-1;"><div class="k">Purpose</div><div class="v" style="font-weight:600;">Refinance existing loan at preferential rate · refinance from HDFC.</div></div>
+          </div>
+        </section>
+
+        <!-- DOCUMENTS -->
+        <section class="card card-pad">
+          <div class="sec-head">
+            <div class="sec-title">Documents <span class="cnt">5 of 6 uploaded</span></div>
+            <button class="quick" data-open="modalReqDoc"><svg class="ico"><use href="#i-doc"/></svg>Request Document</button>
+          </div>
+
+          <!-- Doc 1: Aadhaar (verified) -->
+          <div class="doc" data-state="ok">
+            <div class="doc-top">
+              <div class="doc-thumb"><svg class="ico"><use href="#i-doc"/></svg></div>
+              <div class="doc-body">
+                <div class="doc-name">Aadhaar Card<span class="v-state ok"><svg class="ico"><use href="#i-check"/></svg>Verified</span></div>
+                <div class="doc-meta">
+                  <span class="dt"><svg class="ico" style="width:12px;height:12px"><use href="#i-clock"/></svg>Uploaded 21 May · 4:12 PM</span>
+                  <span>· Front &amp; back</span>
+                  <span class="conf">OCR 98%</span>
+                </div>
+              </div>
+              <div class="doc-actions">
+                <button class="quick"><svg class="ico"><use href="#i-eye"/></svg>View</button>
+                <button class="quick js-toggle-extras"><svg class="ico"><use href="#i-comment"/></svg>Comment</button>
+              </div>
+            </div>
+            <div class="doc-extras">
+              <div class="ocr">
+                <div class="ocr-kv"><div class="k">Name</div><div class="v">Rajesh Kumar</div></div>
+                <div class="ocr-kv"><div class="k">DOB</div><div class="v tnum">14 / 08 / 1989</div></div>
+                <div class="ocr-kv"><div class="k">UID</div><div class="v tnum">XXXX XXXX 8421</div></div>
+              </div>
+              <div class="thread"></div>
+              <div class="cmt-form">
+                <input placeholder="Add a comment on this document…" />
+                <button class="btn btn-dark btn-sm"><svg class="ico"><use href="#i-send"/></svg>Post</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doc 2: PAN (verified) -->
+          <div class="doc" data-state="ok">
+            <div class="doc-top">
+              <div class="doc-thumb"><svg class="ico"><use href="#i-doc"/></svg></div>
+              <div class="doc-body">
+                <div class="doc-name">PAN Card<span class="v-state ok"><svg class="ico"><use href="#i-check"/></svg>Verified</span></div>
+                <div class="doc-meta">
+                  <span class="dt"><svg class="ico" style="width:12px;height:12px"><use href="#i-clock"/></svg>Uploaded 21 May · 4:14 PM</span>
+                  <span>· Matched with Aadhaar</span>
+                  <span class="conf">OCR 99%</span>
+                </div>
+              </div>
+              <div class="doc-actions">
+                <button class="quick"><svg class="ico"><use href="#i-eye"/></svg>View</button>
+                <button class="quick js-toggle-extras"><svg class="ico"><use href="#i-comment"/></svg>Comment</button>
+              </div>
+            </div>
+            <div class="doc-extras">
+              <div class="ocr">
+                <div class="ocr-kv"><div class="k">PAN</div><div class="v tnum">AAAPA1234K</div></div>
+                <div class="ocr-kv"><div class="k">Name on PAN</div><div class="v">Rajesh Kumar</div></div>
+                <div class="ocr-kv"><div class="k">Father's Name</div><div class="v">Suresh Kumar</div></div>
+              </div>
+              <div class="thread"></div>
+              <div class="cmt-form">
+                <input placeholder="Add a comment on this document…" />
+                <button class="btn btn-dark btn-sm"><svg class="ico"><use href="#i-send"/></svg>Post</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doc 3: Salary slips — pending verification, your turn -->
+          <div class="doc open" data-state="pend">
+            <div class="doc-top">
+              <div class="doc-thumb"><svg class="ico"><use href="#i-doc"/></svg></div>
+              <div class="doc-body">
+                <div class="doc-name">Salary Slips (Apr 2026)<span class="v-state pend" id="ssState"><svg class="ico"><use href="#i-clock"/></svg>Awaiting your review</span></div>
+                <div class="doc-meta">
+                  <span class="dt"><svg class="ico" style="width:12px;height:12px"><use href="#i-clock"/></svg>Uploaded 22 May · 9:34 AM</span>
+                  <span>· 3 months</span>
+                  <span class="conf">OCR 96%</span>
+                </div>
+              </div>
+              <div class="doc-actions">
+                <button class="quick"><svg class="ico"><use href="#i-eye"/></svg>View</button>
+                <button class="quick js-toggle-extras"><svg class="ico"><use href="#i-comment"/></svg>Comment</button>
+                <button class="quick ok js-verify"><svg class="ico"><use href="#i-check"/></svg>Verify</button>
+                <button class="quick danger js-reject-doc"><svg class="ico"><use href="#i-x"/></svg>Reject</button>
+              </div>
+            </div>
+            <div class="doc-extras">
+              <div class="ocr">
+                <div class="ocr-kv"><div class="k">Employer</div><div class="v">Infosys Ltd</div></div>
+                <div class="ocr-kv"><div class="k">Net Salary (Apr)</div><div class="v tnum">₹ 1,42,000</div></div>
+                <div class="ocr-kv"><div class="k">Avg (3mo)</div><div class="v tnum">₹ 1,38,500</div></div>
+              </div>
+              <div class="thread">
+                <div class="cmt">
+                  <div class="cav b">RK</div>
+                  <div class="cbody">
+                    <div class="cmt-head"><span class="who">Rajesh Kumar</span><span class="when">21 May · 5:02 PM</span></div>
+                    <div class="cmt-text">Hi, I've uploaded April slip. Let me know if March is also needed — happy to share.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="cmt-form">
+                <input placeholder="Reply or add an internal note…" />
+                <button class="btn btn-dark btn-sm"><svg class="ico"><use href="#i-send"/></svg>Post</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doc 4: Bank statement — flagged anomaly -->
+          <div class="doc" data-state="pend">
+            <div class="doc-top">
+              <div class="doc-thumb"><svg class="ico"><use href="#i-doc"/></svg></div>
+              <div class="doc-body">
+                <div class="doc-name">Bank Statement (6 mo)<span class="v-state pend"><svg class="ico"><use href="#i-info"/></svg>1 anomaly flagged</span></div>
+                <div class="doc-meta">
+                  <span class="dt"><svg class="ico" style="width:12px;height:12px"><use href="#i-clock"/></svg>Uploaded 22 May · 9:38 AM</span>
+                  <span>· HDFC · Account ending 6712</span>
+                  <span class="conf warn">OCR 88%</span>
+                </div>
+              </div>
+              <div class="doc-actions">
+                <button class="quick"><svg class="ico"><use href="#i-eye"/></svg>View</button>
+                <button class="quick js-toggle-extras"><svg class="ico"><use href="#i-comment"/></svg>Comment</button>
+                <button class="quick ok js-verify"><svg class="ico"><use href="#i-check"/></svg>Verify</button>
+              </div>
+            </div>
+            <div class="doc-extras">
+              <div class="ocr">
+                <div class="ocr-kv"><div class="k">Avg Balance</div><div class="v tnum">₹ 2,15,400</div></div>
+                <div class="ocr-kv"><div class="k">Min Balance</div><div class="v tnum">₹ 38,600</div></div>
+                <div class="ocr-kv"><div class="k">Bounce Count</div><div class="v tnum" style="color:var(--amber);">1 · 11 Feb</div></div>
+              </div>
+              <div class="thread">
+                <div class="cmt">
+                  <div class="cav">PS</div>
+                  <div class="cbody">
+                    <div class="cmt-head"><span class="who">Priya Sharma</span><span class="when">Yesterday · 4:55 PM</span></div>
+                    <div class="cmt-text">Anomaly on page 3 — please re-check the inward transfer before approval.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="cmt-form">
+                <input placeholder="Reply or add an internal note…" />
+                <button class="btn btn-dark btn-sm"><svg class="ico"><use href="#i-send"/></svg>Post</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doc 5: Address proof — not uploaded -->
+          <div class="doc" data-state="rej" style="border-style:dashed;background:var(--surface-2);">
+            <div class="doc-top">
+              <div class="doc-thumb" style="background:var(--surface-2);"><svg class="ico"><use href="#i-doc"/></svg></div>
+              <div class="doc-body">
+                <div class="doc-name">Address Proof<span class="v-state rej"><svg class="ico"><use href="#i-x"/></svg>Not uploaded</span></div>
+                <div class="doc-meta">
+                  <span>Requested 21 May · reminder sent yesterday · awaiting customer</span>
+                </div>
+              </div>
+              <div class="doc-actions">
+                <button class="quick warn"><svg class="ico"><use href="#i-bell"/></svg>Remind</button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- INTERNAL COMMENTS -->
+        <section class="card card-pad">
+          <div class="sec-head">
+            <div class="sec-title">Internal Notes <span class="cnt">visible to your team only</span></div>
+          </div>
+          <div class="thread">
+            <div class="cmt">
+              <div class="cav">PS</div>
+              <div class="cbody">
+                <div class="cmt-head"><span class="who">Priya Sharma</span><span class="when">Yesterday · 4:58 PM</span></div>
+                <div class="cmt-text">Customer's CIBIL improved by 24 pts in last 3 months. Worth fast-tracking after bank statement clears.</div>
+              </div>
+            </div>
+            <div class="cmt">
+              <div class="cav b">AK</div>
+              <div class="cbody">
+                <div class="cmt-head"><span class="who">Arvind Khanna</span><span class="when">21 May · 6:15 PM</span></div>
+                <div class="cmt-text">Property at Bandra West — confirmed legal clearance from panel lawyer. Title is clean.</div>
+              </div>
+            </div>
+          </div>
+          <div class="icmt-form">
+            <textarea placeholder="Add an internal note for your team…"></textarea>
+            <div class="row">
+              <span class="visibility"><svg class="ico"><use href="#i-eye-off"/></svg>Hidden from customer</span>
+              <button class="btn btn-primary btn-sm"><svg class="ico"><use href="#i-send"/></svg>Post Note</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <div class="col sticky">
+
+        <!-- DECISION PANEL -->
+        <section class="card decision">
+          <h3>Update Status</h3>
+          <p class="sub">Move this application forward. The customer will be auto-notified.</p>
+
+          <div class="status-pick" id="statusPick">
+            <label class="sopt"><input type="radio" name="status" value="prog" checked /><span class="so-dot"></span><span class="so-name">Under Review</span><span class="so-pill prog">current</span></label>
+            <label class="sopt"><input type="radio" name="status" value="docs" /><span class="so-dot"></span><span class="so-name">Request More Documents</span><span class="so-pill docs">docs</span></label>
+            <label class="sopt"><input type="radio" name="status" value="appr" /><span class="so-dot"></span><span class="so-name">Approve Application</span><span class="so-pill appr">approve</span></label>
+            <label class="sopt"><input type="radio" name="status" value="rej" /><span class="so-dot"></span><span class="so-name">Reject Application</span><span class="so-pill rej">reject</span></label>
+          </div>
+
+          <div class="field">
+            <label>Reason / Message to customer</label>
+            <textarea placeholder="Optional note that customer will see in their dashboard…"></textarea>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="updateStatusBtn" style="width:100%;justify-content:center;padding:12px;">
+            <svg class="ico"><use href="#i-check"/></svg>Update Status &amp; Notify
+          </button>
+        </section>
+
+        <!-- ACTIVITY TIMELINE -->
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:10px;"><div class="sec-title">Activity</div></div>
+          <div class="timeline">
+
+            <div class="tl-item is-doc">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-doc"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Today · 9:34 AM</div>
+                <div class="tl-text">Customer uploaded <strong>Salary Slip (Apr)</strong></div>
+                <div class="tl-meta">OCR 96% · awaiting your verification</div>
+              </div>
+            </div>
+
+            <div class="tl-item is-note">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-comment"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Yesterday · 4:58 PM</div>
+                <div class="tl-text">You added an internal note</div>
+                <div class="tl-meta">"Customer's CIBIL improved by 24 pts…"</div>
+              </div>
+            </div>
+
+            <div class="tl-item is-msg">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-send"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">Yesterday · 2:30 PM</div>
+                <div class="tl-text">SMS reminder sent for <strong>Address Proof</strong></div>
+                <div class="tl-meta">+91 98765 43210</div>
+              </div>
+            </div>
+
+            <div class="tl-item is-status">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-check-c"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">22 May · 9:14 AM</div>
+                <div class="tl-text">Status moved to <strong>Under Review</strong></div>
+                <div class="tl-meta">by Priya Sharma</div>
+              </div>
+            </div>
+
+            <div class="tl-item is-doc">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-doc"/></svg></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">21 May · 4:14 PM</div>
+                <div class="tl-text">Customer uploaded PAN &amp; Aadhaar</div>
+                <div class="tl-meta">Auto-verified · matched 99%</div>
+              </div>
+            </div>
+
+            <div class="tl-item is-status">
+              <div class="tl-rail"><div class="tl-dot"><svg class="ico"><use href="#i-user"/></svg></div></div>
+              <div class="tl-body">
+                <div class="tl-date">21 May · 3:48 PM</div>
+                <div class="tl-text">Application received from <strong>verifyme.global</strong></div>
+                <div class="tl-meta">Source: customer initiated</div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+  </main>
+</div>
+
+<!-- ============ MODAL: Request Document ============ -->
+<div class="overlay" id="modalReqDoc">
+  <div class="modal">
+    <button class="m-close" data-close><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="m-badge g"><svg class="ico"><use href="#i-doc"/></svg></div>
+    <h2 class="m-title">Request a Document</h2>
+    <p class="m-sub">Pick what's needed and add a short note. The customer will be notified and asked to upload.</p>
+
+    <div class="field"><label>Document Type</label></div>
+    <div class="chip-pick">
+      <label><input type="checkbox" checked />Address Proof</label>
+      <label><input type="checkbox" />Form 16</label>
+      <label><input type="checkbox" />IT Returns (2yr)</label>
+      <label><input type="checkbox" />Property Documents</label>
+      <label><input type="checkbox" />Salary Slip (Mar)</label>
+      <label><input type="checkbox" />Employment Letter</label>
+      <label><input type="checkbox" />Other…</label>
+    </div>
+
+    <div class="field">
+      <label>Message to customer</label>
+      <textarea placeholder="e.g. Please upload your latest electricity bill as address proof.">Please upload your latest utility bill (electricity / gas) as address proof. Must be from the last 2 months.</textarea>
+    </div>
+    <div class="field">
+      <label>Deadline</label>
+      <select><option>3 days</option><option selected>5 days</option><option>7 days</option><option>14 days</option></select>
+    </div>
+
+    <div class="m-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-toast="Request sent — customer notified" data-close><svg class="ico"><use href="#i-send"/></svg>Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Send Notification ============ -->
+<div class="overlay" id="modalNotify">
+  <div class="modal">
+    <button class="m-close" data-close><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="m-badge b"><svg class="ico"><use href="#i-send"/></svg></div>
+    <h2 class="m-title">Send Notification</h2>
+    <p class="m-sub">Notify Rajesh through SMS, email, or WhatsApp. Pick a template or write your own.</p>
+
+    <div class="seg">
+      <label><input type="radio" name="ch" checked />SMS</label>
+      <label><input type="radio" name="ch" />Email</label>
+      <label><input type="radio" name="ch" />WhatsApp</label>
+      <label><input type="radio" name="ch" />In-app</label>
+    </div>
+
+    <div class="field">
+      <label>Template</label>
+      <select>
+        <option>Application status update</option>
+        <option selected>Reminder to upload documents</option>
+        <option>Welcome &amp; next steps</option>
+        <option>Approval confirmation</option>
+        <option>Custom message</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Message</label>
+      <textarea>Hi Rajesh, this is SBI MG Road branch. We're still waiting on your address proof to move your home loan application forward. Please upload it on your VerifyMe dashboard at your earliest convenience.</textarea>
+    </div>
+
+    <div class="m-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-toast="Notification sent" data-close><svg class="ico"><use href="#i-send"/></svg>Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Ask for Information ============ -->
+<div class="overlay" id="modalAskInfo">
+  <div class="modal">
+    <button class="m-close" data-close><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="m-badge v"><svg class="ico"><use href="#i-info"/></svg></div>
+    <h2 class="m-title">Ask for Information</h2>
+    <p class="m-sub">Ask the customer to clarify a detail. They'll respond inside their application.</p>
+
+    <div class="field">
+      <label>What do you need to know?</label>
+      <textarea placeholder="e.g. Can you confirm whether the property is jointly owned?">Could you confirm whether the property is jointly owned, and share the co-owner's name &amp; PAN if so?</textarea>
+    </div>
+    <div class="field">
+      <label>Reply by</label>
+      <select><option selected>3 days</option><option>5 days</option><option>7 days</option></select>
+    </div>
+
+    <div class="m-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-toast="Question sent to customer" data-close><svg class="ico"><use href="#i-send"/></svg>Ask Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Approve ============ -->
+<div class="overlay" id="modalApprove">
+  <div class="modal">
+    <button class="m-close" data-close><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="m-badge g"><svg class="ico"><use href="#i-check-c"/></svg></div>
+    <h2 class="m-title">Approve this application?</h2>
+    <p class="m-sub">Rajesh will be notified instantly. This decision is logged in the audit trail and can't be silently reversed.</p>
+
+    <div class="field">
+      <label>Approved Amount</label>
+      <input class="tnum" value="₹ 45,00,000" />
+    </div>
+    <div class="field">
+      <label>Interest Rate</label>
+      <input class="tnum" value="8.40% p.a." />
+    </div>
+    <div class="field">
+      <label>Message to customer (optional)</label>
+      <textarea>Congratulations! Your home loan has been approved at our preferential rate. Our representative will call you within 24 hours to coordinate next steps.</textarea>
+    </div>
+
+    <div class="m-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-action="approve" data-close><svg class="ico"><use href="#i-check"/></svg>Confirm Approval</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Reject ============ -->
+<div class="overlay" id="modalReject">
+  <div class="modal">
+    <button class="m-close" data-close><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="m-badge r"><svg class="ico"><use href="#i-x-circle"/></svg></div>
+    <h2 class="m-title">Reject this application?</h2>
+    <p class="m-sub">Please provide a reason — the customer will see this in their dashboard and via notification.</p>
+
+    <div class="field">
+      <label>Reason</label>
+      <select>
+        <option selected>Insufficient income proof</option>
+        <option>Incomplete documents after reminders</option>
+        <option>Property documents not clear</option>
+        <option>Low CIBIL score</option>
+        <option>Address mismatch</option>
+        <option>Other (specify below)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Note to customer</label>
+      <textarea>We're unable to proceed with your home loan at this time due to insufficient income documentation. You may re-apply after 90 days with updated proofs.</textarea>
+    </div>
+
+    <div class="m-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-danger" data-action="reject" data-close><svg class="ico"><use href="#i-x"/></svg>Reject Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: More actions ============ -->
+<div class="overlay" id="modalMore">
+  <div class="modal">
+    <button class="m-close" data-close><svg class="ico"><use href="#i-x"/></svg></button>
+    <h2 class="m-title" style="margin-bottom:14px;">More actions</h2>
+    <div class="qa-grid">
+      <button class="qa b" data-close><div class="qa-ico"><svg class="ico"><use href="#i-download"/></svg></div><div class="qa-text"><div class="qa-name">Download Documents</div><div class="qa-sub">All as ZIP</div></div></button>
+      <button class="qa v" data-close><div class="qa-ico"><svg class="ico"><use href="#i-edit"/></svg></div><div class="qa-text"><div class="qa-name">Reassign</div><div class="qa-sub">Move to another manager</div></div></button>
+      <button class="qa a" data-close><div class="qa-ico"><svg class="ico"><use href="#i-flag"/></svg></div><div class="qa-text"><div class="qa-name">Mark Priority</div><div class="qa-sub">Top of queue</div></div></button>
+      <button class="qa g" data-close><div class="qa-ico"><svg class="ico"><use href="#i-clock"/></svg></div><div class="qa-text"><div class="qa-name">Audit Log</div><div class="qa-sub">Full history</div></div></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg class="ico"><use href="#i-check"/></svg><span id="toastMsg">Done</span></div>
+
+<script>
+(function(){
+  // Sidebar: Applications dropdown
+  var appsParent = document.getElementById('appsParent');
+  var appsSub = document.getElementById('appsSub');
+  if(appsParent && appsSub){
+    appsParent.addEventListener('click', function(e){
+      if(appsParent.getAttribute('href')){
+        window.location.href = appsParent.getAttribute('href');
+        return;
+      }
+      e.preventDefault();
+      var open = appsSub.classList.toggle('open');
+      appsParent.classList.toggle('parent-open', open);
+    });
+  }
+  document.querySelectorAll('#appsSub .sub-item').forEach(function(el){
+    el.addEventListener('click', function(e){
+      if(el.getAttribute('href')) return;
+      e.preventDefault();
+      document.querySelectorAll('#appsSub .sub-item').forEach(function(x){ x.classList.remove('active'); });
+      el.classList.add('active');
+    });
+  });
+
+  // Modal open/close
+  document.querySelectorAll('[data-open]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.dataset.open;
+      var el = document.getElementById(id);
+      if(el) el.classList.add('open');
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var ov = b.closest('.overlay');
+      if(ov) ov.classList.remove('open');
+      if(b.dataset.toast) showToast(b.dataset.toast);
+      if(b.dataset.action){
+        if(b.dataset.action === 'approve') setStatus('appr', 'Under Review', 'Approved');
+        if(b.dataset.action === 'reject') setStatus('rej', 'Under Review', 'Rejected');
+      }
+    });
+  });
+  document.querySelectorAll('.overlay').forEach(function(ov){
+    ov.addEventListener('click', function(e){ if(e.target === ov) ov.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      document.querySelectorAll('.overlay.open').forEach(function(o){ o.classList.remove('open'); });
+    }
+  });
+
+  // Toast
+  var toast = document.getElementById('toast'), toastMsg = document.getElementById('toastMsg'), toastT;
+  function showToast(msg){
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+
+  // Doc expand/collapse on Comment click
+  document.querySelectorAll('.js-toggle-extras').forEach(function(b){
+    b.addEventListener('click', function(){
+      var doc = b.closest('.doc');
+      if(doc) doc.classList.toggle('open');
+    });
+  });
+
+  // Verify document
+  document.querySelectorAll('.js-verify').forEach(function(b){
+    b.addEventListener('click', function(){
+      var doc = b.closest('.doc');
+      var state = doc.querySelector('.v-state');
+      state.classList.remove('pend','rej');
+      state.classList.add('ok');
+      state.innerHTML = '<svg class="ico"><use href="#i-check"/></svg>Verified';
+      doc.dataset.state = 'ok';
+      // remove verify/reject buttons
+      doc.querySelectorAll('.js-verify, .js-reject-doc').forEach(function(x){ x.remove(); });
+      showToast('Document verified');
+    });
+  });
+
+  // Reject document
+  document.querySelectorAll('.js-reject-doc').forEach(function(b){
+    b.addEventListener('click', function(){
+      var doc = b.closest('.doc');
+      var state = doc.querySelector('.v-state');
+      state.classList.remove('pend','ok');
+      state.classList.add('rej');
+      state.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>Rejected';
+      doc.dataset.state = 'rej';
+      doc.querySelectorAll('.js-verify, .js-reject-doc').forEach(function(x){ x.remove(); });
+      showToast('Document rejected — customer asked to re-upload');
+    });
+  });
+
+  // Post comment (doc-level)
+  document.querySelectorAll('.cmt-form').forEach(function(form){
+    var input = form.querySelector('input');
+    var btn = form.querySelector('button');
+    function post(){
+      var v = input.value.trim();
+      if(!v) return;
+      var thread = form.parentElement.querySelector('.thread');
+      var row = document.createElement('div');
+      row.className = 'cmt';
+      row.innerHTML = '<div class="cav">PS</div><div class="cbody"><div class="cmt-head"><span class="who">Priya Sharma</span><span class="when">Just now</span></div><div class="cmt-text"></div></div>';
+      row.querySelector('.cmt-text').textContent = v;
+      thread.appendChild(row);
+      input.value = '';
+      showToast('Comment posted');
+    }
+    btn.addEventListener('click', post);
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter') post(); });
+  });
+
+  // Internal notes form
+  var icmtForm = document.querySelector('.icmt-form');
+  if(icmtForm){
+    var ta = icmtForm.querySelector('textarea');
+    var btn = icmtForm.querySelector('button');
+    btn.addEventListener('click', function(){
+      var v = ta.value.trim();
+      if(!v){ showToast('Write a note first'); return; }
+      var thread = icmtForm.parentElement.querySelector('.thread');
+      var row = document.createElement('div');
+      row.className = 'cmt';
+      row.innerHTML = '<div class="cav">PS</div><div class="cbody"><div class="cmt-head"><span class="who">Priya Sharma</span><span class="when">Just now</span></div><div class="cmt-text"></div></div>';
+      row.querySelector('.cmt-text').textContent = v;
+      thread.appendChild(row);
+      ta.value = '';
+      showToast('Note posted to team');
+    });
+  }
+
+  // Update status (sidebar)
+  var statusBig = document.getElementById('statusBig');
+  function setStatus(klass, fromLabel, toLabel){
+    if(statusBig){
+      statusBig.classList.remove('prog','docs','appr','rej','new');
+      statusBig.classList.add(klass);
+      statusBig.innerHTML = '<span class="sd"></span>' + toLabel;
+    }
+    showToast('Status updated to ' + toLabel + ' — customer notified');
+  }
+  var updBtn = document.getElementById('updateStatusBtn');
+  if(updBtn){
+    updBtn.addEventListener('click', function(){
+      var picked = document.querySelector('input[name="status"]:checked');
+      if(!picked) return;
+      var map = {
+        prog:['prog','Under Review'],
+        docs:['docs','Docs Requested'],
+        appr:['appr','Approved'],
+        rej: ['rej','Rejected']
+      };
+      var v = map[picked.value];
+      if(v){ setStatus(v[0], '', v[1]); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

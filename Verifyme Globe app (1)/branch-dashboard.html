@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyMe Global — Branch Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F4F6F1;
+    --surface:#FFFFFF;
+    --surface-2:#FBFCFA;
+    --border:#E7EAE2;
+    --border-soft:#EEF1EA;
+
+    --ink:#16211B;
+    --ink-2:#5B6B60;
+    --ink-3:#8C988E;
+
+    --green-700:#177045;
+    --green-600:#1B8A50;
+    --green-500:#27A862;
+    --green-50:#E8F5ED;
+    --lime:#C8F24F;
+    --lime-deep:#A9D838;
+
+    --amber:#B7791F;
+    --amber-bg:#FBF1DC;
+    --amber-line:#EBA92E;
+    --blue:#2D6CDF;
+    --blue-bg:#E9F0FD;
+    --rose:#C0413C;
+    --rose-bg:#FBEBEA;
+    --slate-bg:#EEF1ED;
+    --violet:#6D4FD0;
+    --violet-bg:#EFEAFB;
+
+    --shadow-sm:0 1px 2px rgba(20,40,25,.05), 0 1px 3px rgba(20,40,25,.04);
+    --shadow-md:0 6px 20px -8px rgba(20,45,28,.18), 0 2px 6px rgba(20,45,28,.05);
+    --radius:16px;
+    --radius-lg:20px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    font-size:15px;
+    line-height:1.5;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  /* ============ LAYOUT ============ */
+  .app{display:grid;grid-template-columns:264px 1fr;min-height:100vh;}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+    padding:18px 14px 14px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 8px 16px;
+  }
+  .brand .logo{
+    width:42px;height:42px;border-radius:12px;
+    background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;
+    color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);
+    flex-shrink:0;
+  }
+  .brand .b-name{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;}
+  .brand .b-sub{font-size:11.5px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+
+  /* Branch context card in sidebar */
+  .branch-ctx{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 11px;margin:0 4px 10px;
+    border:1px solid var(--border);background:var(--surface-2);
+    border-radius:11px;cursor:pointer;transition:.15s;
+  }
+  .branch-ctx:hover{border-color:#D6DDCE;background:#fff;}
+  .branch-ctx .bclogo{
+    width:32px;height:32px;border-radius:8px;flex-shrink:0;background:#fff;
+    border:1px solid var(--border);font-weight:800;font-size:10.5px;color:#1A3E8C;
+    display:flex;align-items:center;justify-content:center;letter-spacing:-.3px;line-height:1;
+  }
+  .branch-ctx .bcbody{flex:1;min-width:0;}
+  .branch-ctx .bcname{font-weight:700;font-size:13px;letter-spacing:-.2px;line-height:1.2;}
+  .branch-ctx .bcsub{font-size:11px;color:var(--ink-3);font-weight:500;margin-top:1px;font-variant-numeric:tabular-nums;}
+  .branch-ctx .bcswap{width:14px;height:14px;color:var(--ink-3);flex-shrink:0;}
+
+  .nav{flex:1;overflow-y:auto;padding-top:4px;}
+  .nav::-webkit-scrollbar{width:0;}
+  .nav-section{
+    font-size:10.5px;font-weight:700;letter-spacing:.9px;
+    text-transform:uppercase;color:var(--ink-3);
+    padding:14px 10px 6px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:10px;
+    color:var(--ink-2);font-weight:500;font-size:14.5px;
+    text-decoration:none;cursor:pointer;
+    position:relative;transition:background .15s, color .15s;
+  }
+  .nav-item:hover{background:var(--surface-2);color:var(--ink);}
+  .nav-item.is-active{background:var(--green-50);color:var(--green-700);font-weight:700;}
+  .nav-item.is-active .ico{color:var(--green-600);}
+  .nav-item .ico{width:19px;height:19px;flex-shrink:0;color:var(--ink-3);transition:color .15s;}
+  .nav-item:hover .ico{color:var(--ink-2);}
+  .nav-item .lbl{flex:1;}
+  .nav-item .badge{
+    background:var(--rose);color:#fff;font-size:11px;font-weight:700;
+    min-width:19px;height:19px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px;
+  }
+  .nav-item .badge.amber{background:var(--amber-line);}
+  .nav-item .chev{width:15px;height:15px;color:var(--ink-3);transition:transform .22s ease;}
+  .nav-item.parent-open{color:var(--ink);font-weight:600;}
+  .nav-item.parent-open .ico{color:var(--green-600);}
+  .nav-item.parent-open .chev{transform:rotate(180deg);}
+
+  .subnav{
+    padding:2px 0 4px 0;margin-left:26px;border-left:1.5px solid var(--border);
+    overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .26s ease, opacity .2s ease;
+  }
+  .subnav.open{max-height:380px;opacity:1;}
+  .sub-item{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 10px 7px 14px;margin-left:-1.5px;
+    color:var(--ink-2);font-weight:500;font-size:14px;
+    text-decoration:none;border-radius:0 9px 9px 0;cursor:pointer;
+    border-left:1.5px solid transparent;transition:.15s;
+  }
+  .sub-item .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex-shrink:0;}
+  .sub-item .sub-lbl{flex:1;}
+  .sub-item .cnt{
+    font-size:11px;font-weight:700;color:var(--ink-3);
+    background:var(--surface-2);border:1px solid var(--border);
+    min-width:20px;height:19px;border-radius:7px;padding:0 6px;
+    display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+  }
+  .sub-item:hover{color:var(--ink);}
+  .sub-item.active{
+    color:var(--green-700);font-weight:700;
+    border-left-color:var(--green-600);
+    background:linear-gradient(90deg, var(--green-50), transparent);
+  }
+  .sub-item.active .dot{background:var(--green-600);box-shadow:0 0 0 3px rgba(39,168,98,.16);}
+  .sub-item.active .cnt{background:#fff;border-color:#CFE9D6;color:var(--green-700);}
+  .sub-item .dot.d-new{background:var(--blue);}
+  .sub-item .dot.d-rev{background:var(--amber-line);}
+  .sub-item .dot.d-doc{background:var(--violet);}
+  .sub-item .dot.d-appr{background:var(--green-500);}
+  .sub-item .dot.d-rej{background:var(--rose);}
+
+  .side-foot{border-top:1px solid var(--border-soft);padding-top:10px;margin-top:6px;}
+
+  /* manager identity row */
+  .me-row{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+  }
+  .me-row .me-av{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#1B8A50,#0E5430);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:12.5px;
+  }
+  .me-row .me-name{font-weight:700;font-size:13.5px;line-height:1.15;letter-spacing:-.2px;}
+  .me-row .me-role{font-size:11px;color:var(--ink-3);font-weight:500;margin-top:1px;}
+
+  /* ============ MAIN ============ */
+  .main{min-width:0;padding:26px 34px 60px;}
+  .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px;}
+  .view-pane{display:flex;flex-direction:column;gap:18px;}
+  .view-pane[hidden]{display:none!important;}
+
+  /* hero */
+  .hero{
+    position:relative;overflow:hidden;
+    border-radius:var(--radius-lg);
+    border:1px solid var(--border);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(200,242,79,.20), transparent 46%),
+      radial-gradient(120% 130% at 88% 120%, rgba(39,168,98,.16), transparent 50%),
+      linear-gradient(180deg,#FFFFFF, #FBFDF8);
+    box-shadow:var(--shadow-sm);
+    padding:24px 26px;
+    display:flex;flex-direction:column;gap:20px;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:repeating-linear-gradient(115deg, rgba(22,33,27,.018) 0 1px, transparent 1px 22px);
+  }
+  .hero-head{
+    position:relative;z-index:1;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+  }
+  .hero .h-eyebrow{
+    font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--green-700);margin-bottom:7px;
+  }
+  .hero h1{font-size:31px;font-weight:800;letter-spacing:-.8px;margin:0 0 12px;white-space:nowrap;}
+  .hero-pills{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(39,168,98,.1);color:var(--green-700);
+    border:1px solid rgba(39,168,98,.22);
+    font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .pill .blip{width:7px;height:7px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.18);}
+  .pill.neutral{background:var(--surface-2);color:var(--ink-2);border-color:var(--border);}
+  .pill.neutral .ico{width:13px;height:13px;color:var(--ink-3);}
+
+  .hero-actions{display:flex;gap:9px;flex-shrink:0;}
+
+  /* hero attention strip */
+  .hero-attn{
+    position:relative;z-index:1;
+    display:flex;align-items:center;gap:18px;
+    background:rgba(255,255,255,.66);
+    border:1px solid var(--border);
+    border-radius:15px;padding:14px 16px;
+  }
+  .hero-attn .ha-body{flex:1;min-width:0;}
+  .ha-title{font-weight:800;font-size:16px;letter-spacing:-.3px;}
+  .ha-sub{color:var(--ink-2);font-size:13.5px;line-height:1.45;margin-top:2px;max-width:60ch;text-wrap:pretty;}
+  .ha-sub strong{color:var(--ink);font-weight:700;}
+  .attn-num{
+    position:relative;width:64px;height:64px;border-radius:16px;flex-shrink:0;
+    background:linear-gradient(160deg,#FEF6E0,#FBE7B5);
+    border:1px solid #EFDCB1;color:var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:24px;letter-spacing:-1px;
+  }
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:inherit;font-weight:700;font-size:14px;
+    border-radius:11px;padding:11px 17px;cursor:pointer;
+    border:1px solid transparent;text-decoration:none;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn .ico{width:17px;height:17px;}
+  .btn-primary{
+    background:linear-gradient(180deg,var(--green-500),var(--green-600));
+    color:#fff;box-shadow:0 2px 8px -1px rgba(27,138,80,.4), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{box-shadow:0 5px 16px -3px rgba(27,138,80,.5);}
+  .btn-dark{background:var(--ink);color:#fff;box-shadow:var(--shadow-sm);}
+  .btn-dark:hover{background:#0f1813;}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:var(--shadow-sm);}
+  .btn-ghost:hover{border-color:#d6dccf;background:var(--surface-2);}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px;}
+
+  /* card base */
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  }
+  .card-pad{padding:20px 22px;}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .stat{padding:18px 20px;position:relative;overflow:hidden;}
+  .stat .s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .stat .s-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;}
+  .stat .s-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+  .stat .s-ico .ico{width:18px;height:18px;}
+  .stat .s-num{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+  .stat .s-foot{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;color:var(--ink-2);white-space:nowrap;}
+  .trend{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:12.5px;padding:2px 7px;border-radius:7px;}
+  .trend .ico{width:13px;height:13px;}
+  .trend.up{color:var(--green-700);background:var(--green-50);}
+  .trend.down{color:var(--rose);background:var(--rose-bg);}
+  .stat.tint-amber{background:linear-gradient(180deg,#FEFAF0,#fff);border-color:#F1E4C6;}
+  .stat.tint-amber .s-ico{background:#FAEFD2;color:var(--amber);}
+  .stat.tint-green{background:linear-gradient(180deg,#F1F9F3,#fff);border-color:#D8EBDD;}
+  .stat.tint-green .s-ico{background:var(--green-50);color:var(--green-600);}
+  .stat.tint-plain .s-ico{background:#EEF1EC;color:var(--ink-2);}
+
+  /* section heading */
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px;}
+  .sec-title{font-size:16.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;}
+  .sec-link{color:var(--green-700);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;}
+  .sec-link .ico{width:15px;height:15px;}
+
+  /* performance gauge card (replaces CIBIL) */
+  .perf{padding:22px 24px;}
+  .perf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:4px;}
+  .perf-head .c-eyebrow{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);}
+  .perf-head h3{font-size:19px;font-weight:800;letter-spacing:-.4px;margin:2px 0 0;}
+  .perf-head .c-date{font-size:12.5px;color:var(--ink-3);margin-top:3px;}
+  .c-delta{
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    background:var(--green-50);color:var(--green-700);border:1px solid #CFE9D6;
+    font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;
+  }
+  .c-delta .ico{width:15px;height:15px;}
+  .c-delta .muted{color:var(--ink-3);font-weight:600;}
+  .perf-body{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;margin-top:10px;}
+  .perf-gauge{position:relative;width:300px;flex-shrink:0;}
+  .perf-gauge svg{display:block;width:100%;height:auto;}
+  .cg-center{position:absolute;left:0;right:0;bottom:26px;text-align:center;}
+  .cg-num{font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1;color:var(--ink);}
+  .cg-num .pct{font-size:24px;font-weight:700;color:var(--ink-2);margin-left:2px;}
+  .cg-band{font-size:16px;font-weight:800;color:var(--green-600);margin-top:2px;letter-spacing:-.2px;}
+  .cg-ends{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:space-between;padding:0 6px;}
+  .cg-ends span{font-size:13px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+  .insights{min-width:0;}
+  .insights h4{font-size:15px;font-weight:800;letter-spacing:-.2px;margin:0 0 12px;}
+  .ins-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border-soft);}
+  .ins-row:first-of-type{border-top:0;}
+  .ins-name{font-size:14px;color:var(--ink-2);font-weight:500;white-space:nowrap;}
+  .ins-val{font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:7px;}
+  .ins-val .ico{width:15px;height:15px;}
+  .ins-val.exc{color:var(--green-700);}
+  .ins-val.good{color:var(--green-600);}
+  .ins-val.fair{color:var(--amber);}
+
+  /* services / quick actions */
+  .services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .svc{
+    padding:18px 18px 20px;text-decoration:none;color:inherit;display:block;
+    transition:transform .14s, box-shadow .15s, border-color .15s;cursor:pointer;
+  }
+  .svc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:#D8DECF;}
+  .svc .v-ico{
+    width:46px;height:46px;border-radius:13px;margin-bottom:30px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .svc .v-ico .ico{width:23px;height:23px;}
+  .svc .v-title{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;}
+  .svc .v-title .arr{width:16px;height:16px;color:var(--ink-3);transition:transform .15s, color .15s;}
+  .svc:hover .v-title .arr{transform:translate(3px,-3px);color:var(--green-600);}
+  .svc .v-sub{color:var(--ink-3);font-size:12.5px;margin-top:3px;}
+  .vc-green{background:var(--green-50);color:var(--green-600);}
+  .vc-lime{background:#EEF8D2;color:#5E7A12;}
+  .vc-blue{background:var(--blue-bg);color:var(--blue);}
+  .vc-violet{background:var(--violet-bg);color:var(--violet);}
+
+  /* action required (was pending requests) */
+  .req{display:flex;align-items:center;gap:15px;padding:16px 4px;border-top:1px solid var(--border-soft);}
+  .req:first-of-type{border-top:0;}
+  .req .av{
+    width:42px;height:42px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px;
+    background:linear-gradient(135deg,#2D6CDF,#0E2C6B);
+  }
+  .req .av.v2{background:linear-gradient(135deg,#1B8A50,#0E5430);}
+  .req .av.v3{background:linear-gradient(135deg,#AE282C,#6B0E11);}
+  .req .r-body{flex:1;min-width:0;}
+  .req .r-title{font-weight:700;font-size:14.5px;}
+  .req .r-sub{color:var(--ink-3);font-size:12.5px;margin-top:1px;}
+  .req .r-sub .src{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--surface-2);border:1px solid var(--border);
+    padding:1px 7px;border-radius:6px;margin-left:6px;font-weight:600;color:var(--ink-2);
+  }
+  .req .r-sub .src.link{background:var(--violet-bg);border-color:#DDD3F4;color:var(--violet);}
+  .req .r-due{font-size:12.5px;font-weight:700;color:var(--rose);white-space:nowrap;}
+  .req .r-due.warn{color:var(--amber);}
+
+  /* table-like list */
+  .tabs{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;}
+  .tab{
+    font-family:inherit;font-weight:600;font-size:12.5px;color:var(--ink-2);
+    padding:6px 13px;border-radius:7px;border:0;background:transparent;cursor:pointer;white-space:nowrap;
+  }
+  .tab.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);font-weight:700;}
+  .tab-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:17px;padding:0 5px;margin-left:5px;border-radius:6px;background:var(--blue-bg);color:var(--blue);font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .tab.active .tab-cnt{background:var(--blue);color:#fff;}
+  .empty-state{padding:36px 16px;text-align:center;color:var(--ink-3);}
+  .empty-state .es-ico{width:48px;height:48px;border-radius:14px;margin:0 auto 12px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink-3);}
+  .empty-state .es-title{font-weight:800;font-size:15px;color:var(--ink-2);letter-spacing:-.2px;}
+  .empty-state .es-sub{font-size:13px;margin-top:3px;}
+
+  .status{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;white-space:nowrap;}
+  .status .sd{width:6px;height:6px;border-radius:50%;}
+  .status.prog{background:var(--blue-bg);color:var(--blue);} .status.prog .sd{background:var(--blue);}
+  .status.docs{background:var(--amber-bg);color:var(--amber);} .status.docs .sd{background:var(--amber-line);}
+  .status.appr{background:var(--green-50);color:var(--green-700);} .status.appr .sd{background:var(--green-500);}
+  .status.subm{background:var(--slate-bg);color:var(--ink-2);} .status.subm .sd{background:var(--ink-3);}
+  .status.rej{background:var(--rose-bg);color:var(--rose);} .status.rej .sd{background:var(--rose);}
+  .status.new{background:var(--violet-bg);color:var(--violet);} .status.new .sd{background:var(--violet);}
+
+  /* ============ APPLICATION CARDS ============ */
+  .app-list{display:flex;flex-direction:column;gap:12px;}
+  .appcard{
+    border:1px solid var(--border);border-radius:15px;background:var(--surface-2);
+    padding:15px 16px;transition:border-color .15s, box-shadow .15s, background .15s;
+    cursor:pointer;
+  }
+  .appcard:hover{border-color:#D6DDCE;box-shadow:var(--shadow-sm);background:#fff;}
+  .appcard-top{display:flex;align-items:center;gap:14px;}
+  .uav{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#1B8A50,#0E5430);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;letter-spacing:-.2px;
+  }
+  .uav.b{background:linear-gradient(135deg,#2D6CDF,#0E2C6B);}
+  .uav.r{background:linear-gradient(135deg,#AE282C,#6B0E11);}
+  .uav.a{background:linear-gradient(135deg,#97144D,#5C0A30);}
+  .uav.v{background:linear-gradient(135deg,#6D4FD0,#3F2A8C);}
+  .ac-main{flex:1;min-width:0;}
+  .ac-title{font-weight:800;font-size:15px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px;}
+  .ac-id{font-size:11px;font-weight:700;color:var(--ink-3);background:var(--surface);border:1px solid var(--border);padding:1px 7px;border-radius:6px;font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+  .ac-sub{color:var(--ink-3);font-size:12.5px;margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ac-sub .src{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--surface);border:1px solid var(--border);
+    padding:1px 7px;border-radius:6px;font-weight:600;color:var(--ink-2);font-size:11.5px;
+  }
+  .ac-sub .src.link{background:var(--violet-bg);border-color:#DDD3F4;color:var(--violet);}
+  .ac-sub .src .ico{width:11px;height:11px;}
+  .ac-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;}
+  .ac-date{font-size:12px;color:var(--ink-3);white-space:nowrap;}
+  .ac-progress{margin-top:14px;}
+  .stepper{display:flex;align-items:center;gap:0;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;gap:7px;}
+  .step .sdot{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;z-index:1;flex-shrink:0;
+  }
+  .step .sdot .ico{width:12px;height:12px;color:#fff;}
+  .step .slabel{font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;text-align:center;line-height:1.2;}
+  .step .sconn{position:absolute;top:11px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .step:last-child .sconn{display:none;}
+  .step.done .sdot{background:var(--green-500);border-color:var(--green-500);}
+  .step.done .sconn{background:var(--green-500);}
+  .step.done .slabel{color:var(--green-700);font-weight:700;}
+  .step.current .sdot{background:#fff;border-color:var(--blue);box-shadow:0 0 0 4px rgba(45,108,223,.13);}
+  .step.current .sdot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);}
+  .step.current .slabel{color:var(--blue);font-weight:800;}
+  .step.warn .sdot{background:#fff;border-color:var(--amber-line);box-shadow:0 0 0 4px rgba(235,169,46,.18);}
+  .step.warn .sdot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber-line);}
+  .step.warn .slabel{color:var(--amber);font-weight:800;}
+
+  .ac-actions{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);
+  }
+  .ac-actions .left{display:flex;gap:8px;flex-wrap:wrap;}
+  .quick{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:inherit;font-weight:700;font-size:12.5px;
+    color:var(--ink-2);background:var(--surface);border:1px solid var(--border);
+    padding:6px 11px;border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .quick:hover{border-color:#CFE2C2;color:var(--green-700);background:#fff;}
+  .quick .ico{width:13px;height:13px;}
+  .quick.warn{color:var(--amber);border-color:#EFDCB1;background:var(--amber-bg);}
+  .quick.warn:hover{border-color:var(--amber-line);}
+  .quick.ok{color:var(--green-700);border-color:#CFE9D6;background:var(--green-50);}
+  .quick.ok:hover{border-color:var(--green-500);}
+  .quick.danger{color:var(--rose);border-color:#F2D1CF;background:var(--rose-bg);}
+  .quick.danger:hover{border-color:var(--rose);}
+
+  /* ============ MANAGERS ============ */
+  .manager-layout{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start;}
+  .manager-form{display:flex;flex-direction:column;gap:14px;margin-top:14px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .field.full{grid-column:1/-1;}
+  .field span{font-size:12px;font-weight:800;color:var(--ink-2);}
+  .input,.select{
+    width:100%;height:40px;border:1px solid var(--border);border-radius:10px;background:#fff;
+    color:var(--ink);font:inherit;font-weight:600;padding:0 11px;outline:none;
+  }
+  .input:focus,.select:focus{border-color:#B8DABF;box-shadow:0 0 0 4px rgba(39,168,98,.10);}
+  .role-presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .role-preset{
+    display:flex;align-items:flex-start;gap:9px;text-align:left;border:1px solid var(--border);
+    background:var(--surface-2);border-radius:12px;padding:11px;cursor:pointer;
+    font:inherit;color:inherit;
+  }
+  .role-preset.is-on{border-color:#B8DEC0;background:linear-gradient(180deg,#F4FBF5,#fff);box-shadow:var(--shadow-sm);}
+  .role-preset .rp-ico{
+    width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    background:var(--green-50);color:var(--green-600);flex-shrink:0;
+  }
+  .role-preset .rp-ico .ico{width:15px;height:15px;}
+  .rp-title{display:block;font-size:13px;font-weight:800;letter-spacing:-.1px;}
+  .rp-sub{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.35;margin-top:1px;}
+  .permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .perm{
+    display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:11px;
+    padding:10px 11px;background:#fff;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;
+  }
+  .perm input{accent-color:var(--green-600);}
+  .manager-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .manager-row{
+    display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+    border:1px solid var(--border);border-radius:13px;background:var(--surface-2);padding:12px;
+  }
+  .mgr-av{
+    width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2D6CDF,#0E2C6B);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  }
+  .mgr-main{min-width:0;}
+  .mgr-name{font-size:14px;font-weight:800;letter-spacing:-.2px;}
+  .mgr-role{font-size:12px;color:var(--ink-3);margin-top:1px;}
+  .mgr-perms{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
+  .perm-chip{font-size:11px;font-weight:800;border-radius:999px;padding:3px 7px;background:#fff;border:1px solid var(--border);color:var(--ink-2);}
+  .manager-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .manager-metric{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:11px;}
+  .manager-metric .mm-num{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+  .manager-metric .mm-label{font-size:11px;color:var(--ink-3);font-weight:700;margin-top:4px;}
+
+  /* ============ TWO-COLUMN GRID ============ */
+  .grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0;}
+
+  /* ============ ACTIVITY TIMELINE ============ */
+  .timeline{margin-top:6px;position:relative;padding-left:6px;}
+  .tl-item{position:relative;display:flex;gap:14px;padding-bottom:18px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-rail{position:relative;flex-shrink:0;width:18px;display:flex;justify-content:center;}
+  .tl-dot{
+    width:28px;height:28px;border-radius:9px;background:var(--surface-2);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-2);position:relative;z-index:1;flex-shrink:0;
+  }
+  .tl-dot .ico{width:14px;height:14px;}
+  .tl-item.is-doc .tl-dot{background:var(--amber-bg);border-color:#EFDCB1;color:var(--amber);}
+  .tl-item.is-note .tl-dot{background:var(--blue-bg);border-color:#CFDDF6;color:var(--blue);}
+  .tl-item.is-status .tl-dot{background:var(--green-50);border-color:#CFE9D6;color:var(--green-600);}
+  .tl-item.is-msg .tl-dot{background:var(--violet-bg);border-color:#DDD3F4;color:var(--violet);}
+  .tl-line{position:absolute;top:30px;bottom:-4px;left:50%;width:2px;margin-left:-1px;background:var(--border);}
+  .tl-rail{width:28px;}
+  .tl-item:last-child .tl-line{display:none;}
+  .tl-body{padding-top:2px;flex:1;min-width:0;}
+  .tl-date{font-size:12px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;}
+  .tl-text{font-size:14px;font-weight:700;color:var(--ink);margin-top:1px;letter-spacing:-.1px;line-height:1.35;}
+  .tl-text .who{color:var(--green-700);}
+  .tl-text .what{color:var(--ink-2);font-weight:600;}
+  .tl-meta{font-size:12px;color:var(--ink-3);margin-top:3px;}
+
+  /* search bar in app list */
+  .toolbar{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;
+  }
+  .search{
+    display:flex;align-items:center;gap:8px;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:10px;padding:7px 11px;
+    flex:1;min-width:220px;
+  }
+  .search .ico{width:15px;height:15px;color:var(--ink-3);flex-shrink:0;}
+  .search input{
+    flex:1;border:0;background:transparent;outline:0;
+    font-family:inherit;font-size:13.5px;color:var(--ink);
+  }
+  .search input::placeholder{color:var(--ink-3);}
+
+  .demo-switcher{position:fixed;right:22px;bottom:22px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+  .demo-switcher-panel{
+    display:none;min-width:220px;border:1px solid var(--border);border-radius:14px;
+    background:rgba(255,255,255,.96);box-shadow:var(--shadow-md);padding:8px;backdrop-filter:blur(10px);
+  }
+  .demo-switcher:hover .demo-switcher-panel,.demo-switcher:focus-within .demo-switcher-panel{display:flex;flex-direction:column;gap:6px;}
+  .demo-link{
+    display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+    border-radius:10px;padding:10px 11px;font-size:13px;font-weight:800;
+  }
+  .demo-link:hover,.demo-link.is-current{background:var(--surface-2);}
+  .demo-link .ico,.demo-switcher-main .ico{width:17px;height:17px;}
+  .demo-switcher-main{
+    display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;
+    padding:12px 15px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:800;
+    box-shadow:var(--shadow-md);cursor:pointer;
+  }
+
+  @media (max-width:1080px){
+    .grid-2{grid-template-columns:1fr;}
+    .perf-body{grid-template-columns:1fr;justify-items:center;gap:18px;}
+    .insights{width:100%;max-width:420px;}
+    .services{grid-template-columns:repeat(2,1fr);}
+    .stats{grid-template-columns:1fr;}
+    .hero h1{white-space:normal;}
+    .manager-layout,.form-grid,.permission-grid,.role-presets,.manager-meta{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17M7.5 12.5h6M7.5 15.5h4"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12 21 4.5 13.5 21 11 13l-7.5-1Z"/><path d="m11 13 6-8.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4 4v-4H4v-11Z"/><path d="M8 11h8M8 8h5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.4M12 19.1v2.4M21.5 12h-2.4M4.9 12H2.5M18.7 5.3l-1.7 1.7M7 17l-1.7 1.7M18.7 18.7 17 17M7 7 5.3 5.3"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.8-2.8 3-4.5 6-4.5s5.2 1.7 6 4.5"/><circle cx="17" cy="8" r="2.5"/><path d="M15.5 14c2.5.2 4.6 1.8 5.5 4.5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3.5 21h17"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H15"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arr-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5L21 12"/><path d="M3 16.5 12 21l9-4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4 4 10-10.5"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 10 10l4 4 6-7"/><path d="M15 7h5v5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.7 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12.3 17"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4 4v-4H4v-11Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h12l-2.5 4L17 12H5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5 19.5 10 9 20.5H3.5V15L14 4.5Z"/><path d="m12 6.5 5.5 5.5"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.6-2.5 2-2.5 3.5M12 17v.1"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 0 6 2.5 6 6 0 4.5-6 12-6 12s-6-7.5-6-12c0-3.5 2.5-6 6-6Z"/><circle cx="12" cy="9" r="2.2"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <a class="brand" href="branch-dashboard.html">
+      <div class="logo">VM</div>
+      <div>
+        <div class="b-name">VerifyMe Global</div>
+        <div class="b-sub">Branch Console</div>
+      </div>
+    </a>
+
+    <!-- Branch context (which bank + branch this manager is signed into) -->
+    <div class="branch-ctx" title="Switch branch">
+      <div class="bclogo">SBI</div>
+      <div class="bcbody">
+        <div class="bcname">MG Road, Mumbai</div>
+        <div class="bcsub">IFSC · SBIN0001234</div>
+      </div>
+      <svg class="bcswap"><use href="#i-swap"/></svg>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-section">Workflow</p>
+      <a class="nav-item is-active" href="#dashboard" id="dashboardNav"><svg class="ico"><use href="#i-grid"/></svg><span class="lbl">Dashboard</span></a>
+
+      <a class="nav-item parent-open" href="#applications" id="appsParent"><svg class="ico"><use href="#i-apps"/></svg><span class="lbl">Applications</span><svg class="chev"><use href="#i-chev"/></svg></a>
+      <div class="subnav open" id="appsSub">
+        <a class="sub-item" href="#applications-new" data-app-filter="new"><span class="dot d-new"></span><span class="sub-lbl">New</span><span class="cnt">5</span></a>
+        <a class="sub-item active" href="#applications-pending" data-app-filter="pending"><span class="dot d-rev"></span><span class="sub-lbl">Pending</span><span class="cnt">12</span></a>
+        <a class="sub-item" href="#applications-rejected" data-app-filter="rejected"><span class="dot d-rej"></span><span class="sub-lbl">Rejected</span><span class="cnt">2</span></a>
+      </div>
+
+      <a class="nav-item" href="initiate-application.html"><svg class="ico"><use href="#i-link"/></svg><span class="lbl">Initiate Application</span></a>
+
+      <p class="nav-section">Branch</p>
+      <a class="nav-item" href="#managers" id="managersNav"><svg class="ico"><use href="#i-team"/></svg><span class="lbl">Managers</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-settings"/></svg><span class="lbl">Settings</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="me-row">
+        <div class="me-av">PS</div>
+        <div>
+          <div class="me-name">Priya Sharma</div>
+          <div class="me-role">Branch Manager</div>
+        </div>
+      </div>
+      <a class="nav-item"><svg class="ico"><use href="#i-logout"/></svg><span class="lbl">Sign Out</span></a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="wrap">
+      <div class="view-pane" id="dashboardView">
+
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-head">
+          <div>
+            <div class="h-eyebrow">Good morning, Priya</div>
+            <h1>Branch Overview</h1>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="initiate-application.html"><svg class="ico"><use href="#i-plus"/></svg>Initiate Application</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="stats">
+        <div class="card stat tint-plain">
+          <div class="s-top">
+            <span class="s-label">Active Applications</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-layers"/></svg></span>
+          </div>
+          <div class="s-num tnum">47</div>
+          <div class="s-foot"><span class="trend up"><svg class="ico"><use href="#i-trend"/></svg>+8</span>this week</div>
+        </div>
+        <div class="card stat tint-amber">
+          <div class="s-top">
+            <span class="s-label">Awaiting Your Review</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-clock"/></svg></span>
+          </div>
+          <div class="s-num tnum">12</div>
+          <div class="s-foot"><strong style="color:var(--amber)">3 high priority · SLA today</strong></div>
+        </div>
+        <div class="card stat tint-green">
+          <div class="s-top">
+            <span class="s-label">Approved This Month</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-check-c"/></svg></span>
+          </div>
+          <div class="s-num tnum">23</div>
+          <div class="s-foot"><span class="trend up"><svg class="ico"><use href="#i-trend"/></svg>+15%</span>vs last month</div>
+        </div>
+      </section>
+
+      <!-- ACTION REQUIRED -->
+      <section class="card card-pad">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <span class="sec-title">Action Required</span>
+          <span class="status docs"><span class="sd"></span>3 high priority</span>
+        </div>
+
+        <div class="req">
+          <div class="av">RK</div>
+          <div class="r-body">
+            <div class="r-title">Rajesh Kumar — Home Loan ₹45L</div>
+            <div class="r-sub">Submitted documents ready for verification · App #VM-2025-1142<span class="src"><svg class="ico" style="width:11px;height:11px"><use href="#i-user"/></svg>Customer initiated</span></div>
+          </div>
+          <div class="r-due">SLA breach in 6h</div>
+          <a class="btn btn-primary btn-sm" href="application-review.html">Review</a>
+        </div>
+
+        <div class="req">
+          <div class="av v2">AS</div>
+          <div class="r-body">
+            <div class="r-title">Anjali Sethi — Personal Loan ₹8L</div>
+            <div class="r-sub">Income proof missing · last reminded 2 days ago<span class="src link"><svg class="ico" style="width:11px;height:11px"><use href="#i-link"/></svg>Branch link</span></div>
+          </div>
+          <div class="r-due warn">Due tomorrow</div>
+          <a class="btn btn-ghost btn-sm">Send Reminder</a>
+        </div>
+
+        <div class="req">
+          <div class="av v3">MV</div>
+          <div class="r-body">
+            <div class="r-title">Manish Verma — Car Loan ₹12L</div>
+            <div class="r-sub">Decision pending · CIBIL 768 · all docs verified<span class="src"><svg class="ico" style="width:11px;height:11px"><use href="#i-user"/></svg>Customer initiated</span></div>
+          </div>
+          <div class="r-due warn">Due in 2 days</div>
+          <a class="btn btn-primary btn-sm" href="application-review.html">Decide</a>
+        </div>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <div class="sec-head" style="margin-top:4px;">
+        <span class="sec-title">Quick Actions</span>
+      </div>
+      <section class="services">
+        <a class="card svc" href="initiate-application.html">
+          <div class="v-ico vc-green"><svg class="ico"><use href="#i-link"/></svg></div>
+          <div class="v-title">Initiate Application<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Send a pre-filled link</div>
+        </a>
+        <a class="card svc" href="application-review.html">
+          <div class="v-ico vc-lime"><svg class="ico"><use href="#i-docs"/></svg></div>
+          <div class="v-title">Review Documents<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">8 pending verification</div>
+        </a>
+        <a class="card svc" href="#managers">
+          <div class="v-ico vc-blue"><svg class="ico"><use href="#i-team"/></svg></div>
+          <div class="v-title">Manage Managers<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Roles and permissions</div>
+        </a>
+        <a class="card svc" href="application-review.html">
+          <div class="v-ico vc-violet"><svg class="ico"><use href="#i-edit"/></svg></div>
+          <div class="v-title">Update Statuses<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Bulk approve / move forward</div>
+        </a>
+      </section>
+
+      <!-- APPLICATIONS LIST -->
+      <section class="card card-pad">
+        <div class="sec-head" style="margin-bottom:12px;">
+          <span class="sec-title">Applications</span>
+          <div class="tabs" id="appTabs">
+            <button class="tab active" data-filter="all">All</button>
+            <button class="tab" data-filter="new">New <span class="tab-cnt">1</span></button>
+            <button class="tab" data-filter="customer">Customer Initiated</button>
+            <button class="tab" data-filter="branch">Branch Initiated</button>
+            <button class="tab" data-filter="in-review">In Review</button>
+            <button class="tab" data-filter="decided">Decided</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input placeholder="Search by name, application ID, product…" />
+          </div>
+          <button class="quick"><svg class="ico"><use href="#i-flag"/></svg>Priority</button>
+          <button class="quick"><svg class="ico"><use href="#i-clock"/></svg>Last 30 days</button>
+        </div>
+
+        <div class="app-list">
+
+          <!-- 1. Customer-initiated, under review -->
+          <div class="appcard" data-href="application-review.html" data-source="customer" data-status="in-review">
+            <div class="appcard-top">
+              <div class="uav">RK</div>
+              <div class="ac-main">
+                <div class="ac-title">Rajesh Kumar<span class="ac-id">VM-2025-1142</span></div>
+                <div class="ac-sub">Home Loan · ₹45,00,000<span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span></div>
+              </div>
+              <div class="ac-right">
+                <span class="status prog"><span class="sd"></span>Under Review</span>
+                <span class="ac-date">Submitted 22 May 2026</span>
+              </div>
+            </div>
+            <div class="ac-progress">
+              <div class="stepper">
+                <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Received</span></div>
+                <div class="step current"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Under Review</span></div>
+                <div class="step"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Verification</span></div>
+                <div class="step"><span class="sdot"></span><span class="slabel">Decision</span></div>
+              </div>
+            </div>
+            <div class="ac-actions">
+              <div class="left">
+                <button class="quick"><svg class="ico"><use href="#i-docs"/></svg>Request Document</button>
+                <button class="quick"><svg class="ico"><use href="#i-comment"/></svg>Add Comment</button>
+                <button class="quick"><svg class="ico"><use href="#i-send"/></svg>Notify</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="quick ok"><svg class="ico"><use href="#i-check"/></svg>Approve</button>
+                <button class="quick danger"><svg class="ico"><use href="#i-x-circle"/></svg>Reject</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Branch-initiated link, awaiting docs from customer -->
+          <div class="appcard" data-href="application-review.html" data-source="branch" data-status="in-review">
+            <div class="appcard-top">
+              <div class="uav b">AS</div>
+              <div class="ac-main">
+                <div class="ac-title">Anjali Sethi<span class="ac-id">VM-2025-1118</span></div>
+                <div class="ac-sub">Personal Loan · ₹8,00,000<span class="src link"><svg class="ico"><use href="#i-link"/></svg>Branch link</span></div>
+              </div>
+              <div class="ac-right">
+                <span class="status docs"><span class="sd"></span>Docs Requested</span>
+                <span class="ac-date">Link sent 18 May 2026</span>
+              </div>
+            </div>
+            <div class="ac-progress">
+              <div class="stepper">
+                <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Received</span></div>
+                <div class="step warn"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Awaiting Docs</span></div>
+                <div class="step"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Verification</span></div>
+                <div class="step"><span class="sdot"></span><span class="slabel">Decision</span></div>
+              </div>
+            </div>
+            <div class="ac-actions">
+              <div class="left">
+                <button class="quick warn"><svg class="ico"><use href="#i-bell"/></svg>Send Reminder</button>
+                <button class="quick"><svg class="ico"><use href="#i-edit"/></svg>Edit Pre-fill</button>
+                <button class="quick"><svg class="ico"><use href="#i-comment"/></svg>Add Comment</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="quick"><svg class="ico"><use href="#i-link"/></svg>Copy Link</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Customer-initiated, ready for decision -->
+          <div class="appcard" data-href="application-review.html" data-source="customer" data-status="in-review">
+            <div class="appcard-top">
+              <div class="uav r">MV</div>
+              <div class="ac-main">
+                <div class="ac-title">Manish Verma<span class="ac-id">VM-2025-1099</span></div>
+                <div class="ac-sub">Car Loan · ₹12,00,000<span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span></div>
+              </div>
+              <div class="ac-right">
+                <span class="status prog"><span class="sd"></span>Decision Pending</span>
+                <span class="ac-date">Submitted 09 May 2026</span>
+              </div>
+            </div>
+            <div class="ac-progress">
+              <div class="stepper">
+                <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Received</span></div>
+                <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Reviewed</span></div>
+                <div class="step current"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Verification</span></div>
+                <div class="step"><span class="sdot"></span><span class="slabel">Decision</span></div>
+              </div>
+            </div>
+            <div class="ac-actions">
+              <div class="left">
+                <button class="quick"><svg class="ico"><use href="#i-comment"/></svg>Add Comment</button>
+                <button class="quick"><svg class="ico"><use href="#i-send"/></svg>Notify</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="quick ok"><svg class="ico"><use href="#i-check"/></svg>Approve</button>
+                <button class="quick danger"><svg class="ico"><use href="#i-x-circle"/></svg>Reject</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Approved (collapsed) -->
+          <div class="appcard" data-href="application-review.html" data-source="branch" data-status="decided">
+            <div class="appcard-top">
+              <div class="uav a">SP</div>
+              <div class="ac-main">
+                <div class="ac-title">Sneha Patel<span class="ac-id">VM-2025-1073</span></div>
+                <div class="ac-sub">NRE Account Opening<span class="src link"><svg class="ico"><use href="#i-link"/></svg>Branch link</span></div>
+              </div>
+              <div class="ac-right">
+                <span class="status appr"><span class="sd"></span>Approved</span>
+                <span class="ac-date">Approved 03 May 2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. New (just landed) -->
+          <div class="appcard" data-href="application-review.html" data-source="customer" data-status="new">
+            <div class="appcard-top">
+              <div class="uav v">DG</div>
+              <div class="ac-main">
+                <div class="ac-title">Devansh Gupta<span class="ac-id">VM-2025-1156</span></div>
+                <div class="ac-sub">Home Loan · ₹68,00,000<span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span></div>
+              </div>
+              <div class="ac-right">
+                <span class="status new"><span class="sd"></span>New</span>
+                <span class="ac-date">Received 2h ago</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- DOCUMENT REVIEW QUEUE -->
+      <section class="card card-pad">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <span class="sec-title">Document Review Queue</span>
+          <a class="sec-link">View all<svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+
+        <div class="req">
+          <div class="av">RK</div>
+          <div class="r-body">
+            <div class="r-title">Rajesh Kumar — Salary Slip (Apr 2026)</div>
+            <div class="r-sub">App #VM-2025-1142 · uploaded 4h ago · OCR confidence 96%</div>
+          </div>
+          <a class="btn btn-primary btn-sm">Verify</a>
+        </div>
+
+        <div class="req">
+          <div class="av v2">AS</div>
+          <div class="r-body">
+            <div class="r-title">Anjali Sethi — Aadhaar (Front &amp; Back)</div>
+            <div class="r-sub">App #VM-2025-1118 · uploaded 11h ago · matched with PAN</div>
+          </div>
+          <a class="btn btn-primary btn-sm">Verify</a>
+        </div>
+
+        <div class="req">
+          <div class="av v3">MV</div>
+          <div class="r-body">
+            <div class="r-title">Manish Verma — Bank Statement (6mo)</div>
+            <div class="r-sub">App #VM-2025-1099 · 1 day ago · 1 anomaly flagged</div>
+          </div>
+          <a class="btn btn-ghost btn-sm">Review</a>
+        </div>
+
+        <div class="req">
+          <div class="av">SP</div>
+          <div class="r-body">
+            <div class="r-title">Sneha Patel — Overseas Address Proof</div>
+            <div class="r-sub">App #VM-2025-1073 · re-uploaded after rejection</div>
+          </div>
+          <a class="btn btn-primary btn-sm">Verify</a>
+        </div>
+      </section>
+
+      </div>
+
+      <section class="view-pane" id="applicationsView" hidden>
+        <section class="hero">
+          <div class="hero-head">
+            <div>
+              <div class="h-eyebrow">Branch Applications</div>
+              <h1>Applications</h1>
+              <div class="ha-sub">Track new, pending, and rejected applications with quick actions for review, reminders, and links.</div>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="initiate-application.html"><svg class="ico"><use href="#i-plus"/></svg>Initiate Application</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats">
+          <div class="card stat tint-plain">
+            <div class="s-top"><span class="s-label">New</span><span class="s-ico"><svg class="ico"><use href="#i-layers"/></svg></span></div>
+            <div class="s-num tnum">5</div>
+            <div class="s-foot">fresh applications</div>
+          </div>
+          <div class="card stat tint-amber">
+            <div class="s-top"><span class="s-label">Pending</span><span class="s-ico"><svg class="ico"><use href="#i-clock"/></svg></span></div>
+            <div class="s-num tnum">12</div>
+            <div class="s-foot"><strong style="color:var(--amber)">3 need action today</strong></div>
+          </div>
+          <div class="card stat tint-green">
+            <div class="s-top"><span class="s-label">Rejected</span><span class="s-ico"><svg class="ico"><use href="#i-x-circle"/></svg></span></div>
+            <div class="s-num tnum">2</div>
+            <div class="s-foot">closed this month</div>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:12px;">
+            <span class="sec-title">Application List</span>
+            <div class="tabs" id="applicationFilterTabs">
+              <button class="tab active" data-app-filter="all">All</button>
+              <button class="tab" data-app-filter="new">New</button>
+              <button class="tab" data-app-filter="pending">Pending</button>
+              <button class="tab" data-app-filter="rejected">Rejected</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search">
+              <svg class="ico"><use href="#i-search"/></svg>
+              <input placeholder="Search application, customer, product…" />
+            </div>
+            <button class="quick"><svg class="ico"><use href="#i-flag"/></svg>Priority</button>
+            <button class="quick"><svg class="ico"><use href="#i-clock"/></svg>Last 30 days</button>
+          </div>
+
+          <div class="app-list" id="applicationList">
+            <div class="appcard" data-href="application-review.html" data-app-status="new">
+              <div class="appcard-top">
+                <div class="uav v">DG</div>
+                <div class="ac-main">
+                  <div class="ac-title">Devansh Gupta<span class="ac-id">VM-2025-1156</span></div>
+                  <div class="ac-sub">Home Loan · ₹68,00,000<span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span></div>
+                </div>
+                <div class="ac-right">
+                  <span class="status new"><span class="sd"></span>New</span>
+                  <span class="ac-date">Received 2h ago</span>
+                </div>
+              </div>
+              <div class="ac-actions">
+                <div class="left">
+                  <a class="quick" href="application-review.html"><svg class="ico"><use href="#i-eye"/></svg>View</a>
+                  <button class="quick"><svg class="ico"><use href="#i-comment"/></svg>Add note</button>
+                </div>
+                <a class="quick ok" href="application-review.html"><svg class="ico"><use href="#i-docs"/></svg>Start review</a>
+              </div>
+            </div>
+
+            <div class="appcard" data-href="application-review.html" data-app-status="pending">
+              <div class="appcard-top">
+                <div class="uav">RK</div>
+                <div class="ac-main">
+                  <div class="ac-title">Rajesh Kumar<span class="ac-id">VM-2025-1142</span></div>
+                  <div class="ac-sub">Home Loan · ₹45,00,000<span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span></div>
+                </div>
+                <div class="ac-right">
+                  <span class="status prog"><span class="sd"></span>Under Review</span>
+                  <span class="ac-date">SLA breach in 6h</span>
+                </div>
+              </div>
+              <div class="ac-actions">
+                <div class="left">
+                  <a class="quick" href="application-review.html"><svg class="ico"><use href="#i-eye"/></svg>View</a>
+                  <button class="quick"><svg class="ico"><use href="#i-docs"/></svg>Request document</button>
+                  <button class="quick"><svg class="ico"><use href="#i-send"/></svg>Notify</button>
+                </div>
+                <a class="quick ok" href="application-review.html"><svg class="ico"><use href="#i-check"/></svg>Review</a>
+              </div>
+            </div>
+
+            <div class="appcard" data-href="application-review.html" data-app-status="pending">
+              <div class="appcard-top">
+                <div class="uav b">AS</div>
+                <div class="ac-main">
+                  <div class="ac-title">Anjali Sethi<span class="ac-id">VM-2025-1118</span></div>
+                  <div class="ac-sub">Personal Loan · ₹8,00,000<span class="src link"><svg class="ico"><use href="#i-link"/></svg>Branch link</span></div>
+                </div>
+                <div class="ac-right">
+                  <span class="status docs"><span class="sd"></span>Docs Pending</span>
+                  <span class="ac-date">Due tomorrow</span>
+                </div>
+              </div>
+              <div class="ac-actions">
+                <div class="left">
+                  <a class="quick" href="application-review.html"><svg class="ico"><use href="#i-eye"/></svg>View</a>
+                  <button class="quick warn"><svg class="ico"><use href="#i-bell"/></svg>Remind</button>
+                </div>
+                <button class="quick"><svg class="ico"><use href="#i-link"/></svg>Copy link</button>
+              </div>
+            </div>
+
+            <div class="appcard" data-href="application-review.html" data-app-status="pending">
+              <div class="appcard-top">
+                <div class="uav r">MV</div>
+                <div class="ac-main">
+                  <div class="ac-title">Manish Verma<span class="ac-id">VM-2025-1099</span></div>
+                  <div class="ac-sub">Car Loan · ₹12,00,000<span class="src"><svg class="ico"><use href="#i-user"/></svg>Customer initiated</span></div>
+                </div>
+                <div class="ac-right">
+                  <span class="status prog"><span class="sd"></span>Decision Pending</span>
+                  <span class="ac-date">Submitted 09 May 2026</span>
+                </div>
+              </div>
+              <div class="ac-actions">
+                <div class="left">
+                  <a class="quick" href="application-review.html"><svg class="ico"><use href="#i-eye"/></svg>View</a>
+                  <button class="quick"><svg class="ico"><use href="#i-comment"/></svg>Add note</button>
+                </div>
+                <a class="quick ok" href="application-review.html"><svg class="ico"><use href="#i-check"/></svg>Decide</a>
+              </div>
+            </div>
+
+            <div class="appcard" data-href="application-review.html" data-app-status="rejected">
+              <div class="appcard-top">
+                <div class="uav r">KP</div>
+                <div class="ac-main">
+                  <div class="ac-title">Karan Patel<span class="ac-id">VM-2025-1048</span></div>
+                  <div class="ac-sub">Business Loan · ₹18,00,000<span class="src link"><svg class="ico"><use href="#i-link"/></svg>Branch link</span></div>
+                </div>
+                <div class="ac-right">
+                  <span class="status rej"><span class="sd"></span>Rejected</span>
+                  <span class="ac-date">Rejected 02 May 2026</span>
+                </div>
+              </div>
+              <div class="ac-actions">
+                <div class="left">
+                  <a class="quick" href="application-review.html"><svg class="ico"><use href="#i-eye"/></svg>View</a>
+                  <button class="quick"><svg class="ico"><use href="#i-comment"/></svg>Reason</button>
+                </div>
+                <button class="quick"><svg class="ico"><use href="#i-link"/></svg>Re-initiate</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-pane" id="managersView" hidden>
+        <section class="hero">
+          <div class="hero-head">
+            <div>
+              <div class="h-eyebrow">Branch Access Control</div>
+              <h1>Managers</h1>
+              <div class="ha-sub">Create branch users, assign exactly what they can access, and remove people when access is no longer needed.</div>
+            </div>
+            <div class="hero-actions">
+              <span class="status appr"><span class="sd"></span><span id="managerCount">4 active users</span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="manager-meta">
+          <div class="manager-metric"><div class="mm-num" id="activeUsersMetric">4</div><div class="mm-label">Active users</div></div>
+          <div class="manager-metric"><div class="mm-num" id="approveUsersMetric">2</div><div class="mm-label">Can approve</div></div>
+          <div class="manager-metric"><div class="mm-num" id="reviewUsersMetric">3</div><div class="mm-label">Can review</div></div>
+          <div class="manager-metric"><div class="mm-num" id="profileOnlyMetric">1</div><div class="mm-label">Profile-only</div></div>
+        </section>
+
+        <section class="manager-layout">
+          <div class="card card-pad">
+            <div class="sec-head">
+              <div>
+                <span class="sec-title">Current People</span>
+                <div style="color:var(--ink-3);font-size:13px;font-weight:600;margin-top:2px;">Remove users directly from this list. The branch owner cannot be removed.</div>
+              </div>
+            </div>
+
+            <div class="manager-list" id="managerList">
+              <div class="manager-row">
+                <div class="mgr-av">PS</div>
+                <div class="mgr-main">
+                  <div class="mgr-name">Priya Sharma</div>
+                  <div class="mgr-role">Branch Manager · Owner</div>
+                  <div class="mgr-perms"><span class="perm-chip">Initiate</span><span class="perm-chip">Review docs</span><span class="perm-chip">View profile</span><span class="perm-chip">Approve</span></div>
+                </div>
+                <button class="quick" disabled>Owner</button>
+              </div>
+              <div class="manager-row">
+                <div class="mgr-av">AK</div>
+                <div class="mgr-main">
+                  <div class="mgr-name">Arvind Khanna</div>
+                  <div class="mgr-role">Senior Reviewer</div>
+                  <div class="mgr-perms"><span class="perm-chip">Review docs</span><span class="perm-chip">View profile</span><span class="perm-chip">Approve</span></div>
+                </div>
+                <button class="quick danger js-remove-manager" type="button">Remove</button>
+              </div>
+              <div class="manager-row">
+                <div class="mgr-av">NM</div>
+                <div class="mgr-main">
+                  <div class="mgr-name">Neha Mehta</div>
+                  <div class="mgr-role">Application Initiator</div>
+                  <div class="mgr-perms"><span class="perm-chip">Initiate</span><span class="perm-chip">View profile</span></div>
+                </div>
+                <button class="quick danger js-remove-manager" type="button">Remove</button>
+              </div>
+              <div class="manager-row">
+                <div class="mgr-av">IT</div>
+                <div class="mgr-main">
+                  <div class="mgr-name">Ishaan Trivedi</div>
+                  <div class="mgr-role">Profile Viewer</div>
+                  <div class="mgr-perms"><span class="perm-chip">View profile</span></div>
+                </div>
+                <button class="quick danger js-remove-manager" type="button">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="sec-title">Create Person</div>
+            <div style="color:var(--ink-3);font-size:13px;font-weight:600;margin-top:2px;">Choose a preset, then adjust permissions before sending the invite.</div>
+
+            <div class="manager-form">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Name</span>
+                  <input class="input" id="mgrName" value="Rohan Desai" />
+                </label>
+                <label class="field">
+                  <span>Work email</span>
+                  <input class="input" id="mgrEmail" value="rohan.desai@sbi.co.in" />
+                </label>
+                <label class="field full">
+                  <span>Role title</span>
+                  <input class="input" id="mgrRole" value="Document Reviewer" />
+                </label>
+              </div>
+
+              <div class="role-presets" id="rolePresets">
+                <button class="role-preset" type="button" data-role="Application Initiator" data-perms="initiate,profile">
+                  <span class="rp-ico"><svg class="ico"><use href="#i-link"/></svg></span>
+                  <span><span class="rp-title">Initiate only</span><span class="rp-sub">Can create application links.</span></span>
+                </button>
+                <button class="role-preset is-on" type="button" data-role="Document Reviewer" data-perms="review,profile">
+                  <span class="rp-ico"><svg class="ico"><use href="#i-docs"/></svg></span>
+                  <span><span class="rp-title">Review docs</span><span class="rp-sub">Can verify uploaded proofs.</span></span>
+                </button>
+                <button class="role-preset" type="button" data-role="Profile Viewer" data-perms="profile">
+                  <span class="rp-ico"><svg class="ico"><use href="#i-user"/></svg></span>
+                  <span><span class="rp-title">Profile only</span><span class="rp-sub">Read-only customer access.</span></span>
+                </button>
+                <button class="role-preset" type="button" data-role="Approver" data-perms="review,profile,approve">
+                  <span class="rp-ico"><svg class="ico"><use href="#i-check"/></svg></span>
+                  <span><span class="rp-title">Approver</span><span class="rp-sub">Can review and decide.</span></span>
+                </button>
+              </div>
+
+              <div class="permission-grid" id="permissionGrid">
+                <label class="perm"><input type="checkbox" value="initiate" data-label="Initiate" /> Initiate applications</label>
+                <label class="perm"><input type="checkbox" value="review" data-label="Review docs" checked /> Review documents</label>
+                <label class="perm"><input type="checkbox" value="profile" data-label="View profile" checked /> View customer profile</label>
+                <label class="perm"><input type="checkbox" value="approve" data-label="Approve" /> Approve / reject</label>
+              </div>
+
+              <button class="btn btn-primary" type="button" id="addManagerBtn"><svg class="ico"><use href="#i-plus"/></svg>Add user</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="demo-switcher" aria-label="Demo dashboard switcher">
+  <div class="demo-switcher-panel">
+    <a class="demo-link" href="user-dashboard.html"><svg class="ico"><use href="#i-user"/></svg>User Dashboard</a>
+    <a class="demo-link" href="bank-dashboard.html"><svg class="ico"><use href="#i-bank"/></svg>Bank Admin Dashboard</a>
+    <a class="demo-link is-current" href="branch-dashboard.html"><svg class="ico"><use href="#i-grid"/></svg>Bank Manager Dashboard</a>
+  </div>
+  <button class="demo-switcher-main" type="button"><svg class="ico"><use href="#i-grid"/></svg>Demo Switch</button>
+</div>
+
+<script>
+  // Branch performance semicircle gauge (0–100%)
+  (function(){
+    var g = document.getElementById('perfGauge');
+    if(!g) return;
+    var cx=160, cy=150, r=125, sw=24, gap=0.012;
+    var ns='http://www.w3.org/2000/svg';
+    var cols=['#E5484D','#F2851F','#EDB30A','#86C232','#1B8A50'];
+    function pt(t){ var a=(1-t)*Math.PI; return [cx+r*Math.cos(a), cy-r*Math.sin(a)]; }
+    var svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 320 166');
+    for(var i=0;i<5;i++){
+      var t0=i/5 + (i>0?gap:0), t1=(i+1)/5 - (i<4?gap:0);
+      var p0=pt(t0), p1=pt(t1);
+      var path=document.createElementNS(ns,'path');
+      path.setAttribute('d','M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A '+r+' '+r+' 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2));
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke',cols[i]);
+      path.setAttribute('stroke-width',sw);
+      path.setAttribute('stroke-linecap','round');
+      svg.appendChild(path);
+    }
+    // 82% marker
+    var mt = 0.82, mp = pt(mt);
+    var ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx',mp[0].toFixed(2));
+    ring.setAttribute('cy',mp[1].toFixed(2));
+    ring.setAttribute('r',13);
+    ring.setAttribute('fill','#fff');
+    ring.setAttribute('stroke','#16211B');
+    ring.setAttribute('stroke-width',4.5);
+    svg.appendChild(ring);
+    g.insertBefore(svg, g.firstChild);
+  })();
+
+  // Sidebar: Applications dropdown
+  (function(){
+    var p=document.getElementById('appsParent'), s=document.getElementById('appsSub');
+    if(p && s){
+      p.addEventListener('click', function(e){
+        e.preventDefault();
+        s.classList.add('open');
+        p.classList.add('parent-open');
+        window.location.hash = 'applications';
+      });
+    }
+    document.querySelectorAll('#appsSub .sub-item').forEach(function(el){
+      el.addEventListener('click', function(e){
+        e.preventDefault();
+        document.querySelectorAll('#appsSub .sub-item').forEach(function(x){ x.classList.remove('active'); });
+        el.classList.add('active');
+        window.location.hash = (el.getAttribute('href') || '#applications').replace('#','');
+      });
+    });
+  })();
+
+  // Main view switch: overview by default, Applications and Managers as focused panes.
+  (function(){
+    var dashboardView = document.getElementById('dashboardView');
+    var applicationsView = document.getElementById('applicationsView');
+    var managersView = document.getElementById('managersView');
+    var dashboardNav = document.getElementById('dashboardNav');
+    var appsNav = document.getElementById('appsParent');
+    var managersNav = document.getElementById('managersNav');
+    if(!dashboardView || !applicationsView || !managersView) return;
+
+    function showView(){
+      var hash = window.location.hash || '#dashboard';
+      var showApplications = hash.indexOf('#applications') === 0;
+      var showManagers = hash === '#managers';
+      dashboardView.hidden = showApplications || showManagers;
+      applicationsView.hidden = !showApplications;
+      managersView.hidden = !showManagers;
+      if(dashboardNav) dashboardNav.classList.toggle('is-active', !showApplications && !showManagers);
+      if(appsNav) appsNav.classList.toggle('is-active', showApplications);
+      if(managersNav) managersNav.classList.toggle('is-active', showManagers);
+      if(showApplications) applyApplicationFilter(hash.replace('#applications-','').replace('#applications','all') || 'all');
+      if(showApplications || showManagers) window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', showView);
+    showView();
+  })();
+
+  // Applications view filters.
+  function applyApplicationFilter(filter){
+    filter = filter || 'all';
+    var list = document.getElementById('applicationList');
+    if(!list) return;
+    var shown = 0;
+    list.querySelectorAll('.appcard').forEach(function(card){
+      var match = filter === 'all' || card.dataset.appStatus === filter;
+      card.style.display = match ? '' : 'none';
+      if(match) shown++;
+    });
+    document.querySelectorAll('#applicationFilterTabs .tab').forEach(function(tab){
+      tab.classList.toggle('active', (tab.dataset.appFilter || 'all') === filter);
+    });
+    document.querySelectorAll('#appsSub .sub-item').forEach(function(item){
+      item.classList.toggle('active', item.dataset.appFilter === filter);
+    });
+    var empty = list.querySelector('.empty-state');
+    if(shown === 0){
+      if(!empty){
+        empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.innerHTML = '<div class="es-ico"><svg class="ico" width="22" height="22"><use href="#i-search"/></svg></div><div class="es-title">No applications found</div><div class="es-sub">Try another application status.</div>';
+        list.appendChild(empty);
+      }
+      empty.style.display = '';
+    } else if(empty){ empty.style.display = 'none'; }
+  }
+
+  (function(){
+    var tabs = document.getElementById('applicationFilterTabs');
+    if(!tabs) return;
+    tabs.querySelectorAll('.tab').forEach(function(tab){
+      tab.addEventListener('click', function(){
+        var filter = tab.dataset.appFilter || 'all';
+        window.location.hash = filter === 'all' ? 'applications' : 'applications-' + filter;
+      });
+    });
+  })();
+
+  // Managers: role presets, add/remove branch users.
+  (function(){
+    var list = document.getElementById('managerList');
+    var addBtn = document.getElementById('addManagerBtn');
+    var nameInput = document.getElementById('mgrName');
+    var emailInput = document.getElementById('mgrEmail');
+    var roleInput = document.getElementById('mgrRole');
+    var countEl = document.getElementById('managerCount');
+    var presets = document.getElementById('rolePresets');
+    var perms = document.getElementById('permissionGrid');
+    var activeUsersMetric = document.getElementById('activeUsersMetric');
+    var approveUsersMetric = document.getElementById('approveUsersMetric');
+    var reviewUsersMetric = document.getElementById('reviewUsersMetric');
+    var profileOnlyMetric = document.getElementById('profileOnlyMetric');
+    if(!list || !addBtn || !nameInput || !emailInput || !roleInput || !perms) return;
+
+    function initials(name){
+      return (name || 'User').split(/\s+/).filter(Boolean).slice(0,2).map(function(part){ return part.charAt(0).toUpperCase(); }).join('') || 'U';
+    }
+
+    function selectedPermissions(){
+      return Array.prototype.slice.call(perms.querySelectorAll('input:checked')).map(function(input){
+        return input.getAttribute('data-label');
+      });
+    }
+
+    function rowPermissions(row){
+      return Array.prototype.slice.call(row.querySelectorAll('.perm-chip')).map(function(chip){
+        return chip.textContent.trim();
+      });
+    }
+
+    function updateCount(){
+      var rows = Array.prototype.slice.call(list.querySelectorAll('.manager-row'));
+      var count = rows.length;
+      var canApprove = rows.filter(function(row){ return rowPermissions(row).indexOf('Approve') !== -1; }).length;
+      var canReview = rows.filter(function(row){ return rowPermissions(row).indexOf('Review docs') !== -1; }).length;
+      var profileOnly = rows.filter(function(row){
+        var labels = rowPermissions(row);
+        return labels.length === 1 && labels[0] === 'View profile';
+      }).length;
+      if(countEl) countEl.textContent = count + (count === 1 ? ' active user' : ' active users');
+      if(activeUsersMetric) activeUsersMetric.textContent = count;
+      if(approveUsersMetric) approveUsersMetric.textContent = canApprove;
+      if(reviewUsersMetric) reviewUsersMetric.textContent = canReview;
+      if(profileOnlyMetric) profileOnlyMetric.textContent = profileOnly;
+    }
+
+    function bindRemove(row){
+      var btn = row.querySelector('.js-remove-manager');
+      if(!btn) return;
+      btn.addEventListener('click', function(){
+        row.remove();
+        updateCount();
+      });
+    }
+
+    list.querySelectorAll('.manager-row').forEach(bindRemove);
+
+    if(presets){
+      presets.querySelectorAll('.role-preset').forEach(function(preset){
+        preset.addEventListener('click', function(){
+          presets.querySelectorAll('.role-preset').forEach(function(item){ item.classList.remove('is-on'); });
+          preset.classList.add('is-on');
+          roleInput.value = preset.getAttribute('data-role') || roleInput.value;
+          var allowed = (preset.getAttribute('data-perms') || '').split(',');
+          perms.querySelectorAll('input').forEach(function(input){
+            input.checked = allowed.indexOf(input.value) !== -1;
+          });
+        });
+      });
+    }
+
+    addBtn.addEventListener('click', function(){
+      var name = nameInput.value.trim() || 'New Branch User';
+      var role = roleInput.value.trim() || 'Branch User';
+      var permissionLabels = selectedPermissions();
+      if(!permissionLabels.length){
+        permissionLabels = ['View profile'];
+        var profile = perms.querySelector('input[value="profile"]');
+        if(profile) profile.checked = true;
+      }
+      var row = document.createElement('div');
+      row.className = 'manager-row';
+      row.innerHTML =
+        '<div class="mgr-av"></div>' +
+        '<div class="mgr-main">' +
+          '<div class="mgr-name"></div>' +
+          '<div class="mgr-role"></div>' +
+          '<div class="mgr-perms"></div>' +
+        '</div>' +
+        '<button class="quick danger js-remove-manager" type="button">Remove</button>';
+      row.querySelector('.mgr-av').textContent = initials(name);
+      row.querySelector('.mgr-name').textContent = name;
+      row.querySelector('.mgr-role').textContent = role + ' · invite ready';
+      var chipBox = row.querySelector('.mgr-perms');
+      permissionLabels.forEach(function(label){
+        var chip = document.createElement('span');
+        chip.className = 'perm-chip';
+        chip.textContent = label;
+        chipBox.appendChild(chip);
+      });
+      list.appendChild(row);
+      bindRemove(row);
+      updateCount();
+      nameInput.value = '';
+      emailInput.value = '';
+    });
+
+    updateCount();
+  })();
+
+  // Tab groups — filter the app list
+  (function(){
+    var appTabs = document.getElementById('appTabs');
+    if(appTabs){
+      var list = appTabs.closest('section').querySelector('.app-list');
+      appTabs.querySelectorAll('.tab').forEach(function(t){
+        t.addEventListener('click', function(){
+          appTabs.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+          t.classList.add('active');
+          var f = t.dataset.filter;
+          var shown = 0;
+          list.querySelectorAll('.appcard').forEach(function(card){
+            var s = card.dataset.source, st = card.dataset.status;
+            var match = (f==='all')
+              || (f==='customer' && s==='customer')
+              || (f==='branch' && s==='branch')
+              || (f==='new' && st==='new')
+              || (f==='in-review' && (st==='in-review' || st==='new'))
+              || (f==='decided' && st==='decided');
+            card.style.display = match ? '' : 'none';
+            if(match) shown++;
+          });
+          var empty = list.querySelector('.empty-state');
+          if(shown === 0){
+            if(!empty){
+              empty = document.createElement('div');
+              empty.className = 'empty-state';
+              empty.innerHTML = '<div class="es-ico"><svg class="ico" width="22" height="22"><use href="#i-search"/></svg></div><div class="es-title">No applications match this filter</div><div class="es-sub">Try another tab or initiate a new application.</div>';
+              list.appendChild(empty);
+            }
+            empty.style.display='';
+          } else if(empty){ empty.style.display='none'; }
+        });
+      });
+    }
+    // Other tab groups still toggle visually
+    document.querySelectorAll('.tabs').forEach(function(grp){
+      if(grp.id === 'appTabs') return;
+      grp.querySelectorAll('.tab').forEach(function(t){
+        t.addEventListener('click', function(){
+          grp.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+          t.classList.add('active');
+        });
+      });
+    });
+  })();
+  // Make appcards open the review page (clicks on inner buttons are ignored)
+  (function(){
+    document.querySelectorAll('.appcard[data-href]').forEach(function(card){
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function(e){
+        if(e.target.closest('button, a')) return;
+        window.location.href = card.dataset.href;
+      });
+      card.querySelectorAll('.quick.ok').forEach(function(b){
+        b.addEventListener('click', function(e){ e.stopPropagation(); window.location.href = card.dataset.href; });
+      });
+      card.querySelectorAll('.quick.danger, .quick.warn, .quick').forEach(function(b){
+        b.addEventListener('click', function(e){ e.stopPropagation(); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

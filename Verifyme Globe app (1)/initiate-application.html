@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyMe Global — Initiate Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F4F6F1;
+    --surface:#FFFFFF;
+    --surface-2:#FBFCFA;
+    --border:#E7EAE2;
+    --border-soft:#EEF1EA;
+    --ink:#16211B;
+    --ink-2:#5B6B60;
+    --ink-3:#8C988E;
+    --green-700:#177045;
+    --green-600:#1B8A50;
+    --green-500:#27A862;
+    --green-50:#E8F5ED;
+    --lime:#C8F24F;
+    --lime-deep:#A9D838;
+    --amber:#B7791F;
+    --amber-bg:#FBF1DC;
+    --amber-line:#EBA92E;
+    --blue:#2D6CDF;
+    --blue-bg:#E9F0FD;
+    --rose:#C0413C;
+    --rose-bg:#FBEBEA;
+    --slate-bg:#EEF1ED;
+    --violet:#6D4FD0;
+    --violet-bg:#EFEAFB;
+    --shadow-sm:0 1px 2px rgba(20,40,25,.05), 0 1px 3px rgba(20,40,25,.04);
+    --shadow-md:0 6px 20px -8px rgba(20,45,28,.18), 0 2px 6px rgba(20,45,28,.05);
+    --radius:16px;
+    --radius-lg:20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    font-size:15px;line-height:1.5;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  /* ============ APP SHELL + SIDEBAR ============ */
+  .app{display:grid;grid-template-columns:264px 1fr;min-height:100vh;}
+  .main{min-width:0;}
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+    padding:18px 14px 14px;
+  }
+  .sidebar .brand{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 8px 16px;text-decoration:none;color:var(--ink);
+  }
+  .sidebar .brand .logo{
+    width:42px;height:42px;border-radius:12px;
+    background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;
+    color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);
+    flex-shrink:0;
+  }
+  .sidebar .brand .b-name{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;}
+  .sidebar .brand .b-sub{font-size:11.5px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+  .branch-ctx{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 11px;margin:0 4px 10px;
+    border:1px solid var(--border);background:var(--surface-2);
+    border-radius:11px;cursor:pointer;transition:.15s;
+  }
+  .branch-ctx:hover{border-color:#D6DDCE;background:#fff;}
+  .branch-ctx .bclogo{
+    width:32px;height:32px;border-radius:8px;flex-shrink:0;background:#fff;
+    border:1px solid var(--border);font-weight:800;font-size:10.5px;color:#1A3E8C;
+    display:flex;align-items:center;justify-content:center;letter-spacing:-.3px;line-height:1;
+  }
+  .branch-ctx .bcbody{flex:1;min-width:0;}
+  .branch-ctx .bcname{font-weight:700;font-size:13px;letter-spacing:-.2px;line-height:1.2;}
+  .branch-ctx .bcsub{font-size:11px;color:var(--ink-3);font-weight:500;margin-top:1px;font-variant-numeric:tabular-nums;}
+  .branch-ctx .bcswap{width:14px;height:14px;color:var(--ink-3);flex-shrink:0;}
+  .nav{flex:1;overflow-y:auto;padding-top:4px;}
+  .nav::-webkit-scrollbar{width:0;}
+  .nav-section{
+    font-size:10.5px;font-weight:700;letter-spacing:.9px;
+    text-transform:uppercase;color:var(--ink-3);
+    padding:14px 10px 6px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:10px;
+    color:var(--ink-2);font-weight:500;font-size:14.5px;
+    text-decoration:none;cursor:pointer;
+    position:relative;transition:background .15s, color .15s;
+  }
+  .nav-item:hover{background:var(--surface-2);color:var(--ink);}
+  .nav-item.is-active{background:var(--green-50);color:var(--green-700);font-weight:700;}
+  .nav-item.is-active .ico{color:var(--green-600);}
+  .nav-item .ico{width:19px;height:19px;flex-shrink:0;color:var(--ink-3);transition:color .15s;}
+  .nav-item:hover .ico{color:var(--ink-2);}
+  .nav-item .lbl{flex:1;}
+  .nav-item .chev{width:15px;height:15px;color:var(--ink-3);transition:transform .22s ease;}
+  .nav-item.parent-open{color:var(--ink);font-weight:600;}
+  .nav-item.parent-open .ico{color:var(--green-600);}
+  .nav-item.parent-open .chev{transform:rotate(180deg);}
+  .subnav{
+    padding:2px 0 4px 0;margin-left:26px;border-left:1.5px solid var(--border);
+    overflow:hidden;max-height:380px;opacity:1;
+  }
+  .sub-item{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 10px 7px 14px;margin-left:-1.5px;
+    color:var(--ink-2);font-weight:500;font-size:14px;
+    text-decoration:none;border-radius:0 9px 9px 0;cursor:pointer;
+    border-left:1.5px solid transparent;transition:.15s;
+  }
+  .sub-item .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex-shrink:0;}
+  .sub-item .sub-lbl{flex:1;}
+  .sub-item .cnt{
+    font-size:11px;font-weight:700;color:var(--ink-3);
+    background:var(--surface-2);border:1px solid var(--border);
+    min-width:20px;height:19px;border-radius:7px;padding:0 6px;
+    display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+  }
+  .sub-item:hover{color:var(--ink);}
+  .sub-item .dot.d-new{background:var(--blue);}
+  .sub-item .dot.d-rev{background:var(--amber-line);}
+  .sub-item .dot.d-rej{background:var(--rose);}
+  .side-foot{border-top:1px solid var(--border-soft);padding-top:10px;margin-top:6px;}
+  .me-row{display:flex;align-items:center;gap:10px;padding:9px 8px 12px;}
+  .me-av{
+    width:36px;height:36px;border-radius:50%;background:var(--green-700);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  }
+  .me-name{font-size:13.5px;font-weight:800;letter-spacing:-.2px;}
+  .me-role{font-size:12px;color:var(--ink-3);font-weight:500;margin-top:1px;}
+
+  /* ============ TOP BAR ============ */
+  .topbar{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:14px 24px;display:flex;align-items:center;gap:18px;
+    position:sticky;top:0;z-index:10;
+  }
+  .brand{display:flex;align-items:center;gap:11px;}
+  .brand .logo{
+    width:38px;height:38px;border-radius:11px;background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;letter-spacing:.5px;color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);flex-shrink:0;
+  }
+  .brand .b-name{font-weight:800;font-size:14.5px;letter-spacing:-.2px;line-height:1.15;}
+  .brand .b-sub{font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+  .crumb{
+    flex:1;display:flex;align-items:center;gap:10px;color:var(--ink-3);font-size:13px;font-weight:600;
+  }
+  .crumb a{color:var(--ink-3);text-decoration:none;}
+  .crumb a:hover{color:var(--ink);}
+  .crumb .sep{color:var(--ink-3);opacity:.5;}
+  .crumb .cur{color:var(--ink);}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    color:var(--ink-2);font-weight:700;font-size:13.5px;
+    padding:6px 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface);
+    transition:.15s;
+  }
+  .back-link:hover{background:var(--surface-2);color:var(--ink);border-color:#d6dccf;}
+  .back-link .ico{width:14px;height:14px;}
+  .branch-tag{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 11px;
+    border-radius:9px;border:1px solid var(--border);background:var(--surface-2);
+    font-size:12.5px;font-weight:700;color:var(--ink-2);
+  }
+  .branch-tag .bg{
+    width:22px;height:22px;border-radius:6px;background:#fff;border:1px solid var(--border);
+    font-weight:800;font-size:9px;color:#1A3E8C;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ============ LAYOUT ============ */
+  .page{padding:30px 24px 60px;}
+  .wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:22px;}
+
+  .page-head h1{font-size:30px;font-weight:800;letter-spacing:-.7px;margin:0 0 6px;}
+  .page-head p{margin:0;color:var(--ink-2);font-size:15px;max-width:60ch;text-wrap:pretty;}
+
+  /* ============ STEPPER ============ */
+  .stepper-wrap{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);box-shadow:var(--shadow-sm);
+    padding:20px 24px;
+  }
+  .stepper{display:flex;align-items:flex-start;gap:0;}
+  .step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;gap:8px;}
+  .step .sdot{
+    width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;z-index:1;flex-shrink:0;
+    font-weight:800;font-size:12.5px;color:var(--ink-3);
+  }
+  .step .sconn{position:absolute;top:16px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .step:last-child .sconn{display:none;}
+  .step .slabel{font-size:12px;font-weight:700;color:var(--ink-3);text-align:center;}
+  .step .sname{font-size:13.5px;font-weight:700;color:var(--ink-2);text-align:center;margin-top:1px;}
+  .step.done .sdot{background:var(--green-500);border-color:var(--green-500);color:#fff;}
+  .step.done .sdot .ico{width:14px;height:14px;color:#fff;}
+  .step.done .sconn{background:var(--green-500);}
+  .step.done .slabel, .step.done .sname{color:var(--green-700);}
+  .step.current .sdot{background:#fff;border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 4px rgba(22,33,27,.08);}
+  .step.current .slabel, .step.current .sname{color:var(--ink);}
+
+  /* ============ FORM CARD ============ */
+  .form-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);
+    padding:30px 32px;
+  }
+  .step-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-700);}
+  .step-title{font-size:23px;font-weight:800;letter-spacing:-.5px;margin:4px 0 4px;}
+  .step-sub{color:var(--ink-2);font-size:14.5px;margin:0 0 22px;max-width:60ch;text-wrap:pretty;}
+
+  /* Inputs */
+  .grid-2c{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1/-1;}
+  label{font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:.2px;}
+  label .req{color:var(--rose);margin-left:2px;}
+  .input,.select,.textarea{
+    width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:11px;padding:11px 13px;outline:0;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .input:hover,.select:hover,.textarea:hover{border-color:#D6DDCE;}
+  .input:focus,.select:focus,.textarea:focus{border-color:var(--green-500);box-shadow:0 0 0 4px rgba(39,168,98,.13);background:#fff;}
+  .input::placeholder,.textarea::placeholder{color:var(--ink-3);}
+  .textarea{resize:vertical;min-height:90px;}
+  .input-prefix{position:relative;}
+  .input-prefix .pfx{
+    position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    font-size:14px;font-weight:700;color:var(--ink-2);pointer-events:none;
+  }
+  .input-prefix .input{padding-left:46px;}
+  .help{font-size:12px;color:var(--ink-3);}
+
+  /* Product picker grid */
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .product{
+    display:block;cursor:pointer;border:1.5px solid var(--border);border-radius:14px;
+    padding:18px 16px 16px;background:var(--surface);position:relative;
+    transition:border-color .15s, box-shadow .15s, transform .12s, background .15s;
+  }
+  .product:hover{border-color:#CFE2C2;box-shadow:var(--shadow-sm);transform:translateY(-2px);}
+  .product input{position:absolute;opacity:0;pointer-events:none;}
+  .product .p-ico{
+    width:44px;height:44px;border-radius:12px;margin-bottom:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .product .p-ico .ico{width:22px;height:22px;}
+  .product.g .p-ico{background:var(--green-50);color:var(--green-600);}
+  .product.b .p-ico{background:var(--blue-bg);color:var(--blue);}
+  .product.v .p-ico{background:var(--violet-bg);color:var(--violet);}
+  .product.a .p-ico{background:#FAEFD2;color:var(--amber);}
+  .product.l .p-ico{background:#EEF8D2;color:#5E7A12;}
+  .product.r .p-ico{background:var(--rose-bg);color:var(--rose);}
+  .product .p-name{font-weight:800;font-size:15px;letter-spacing:-.2px;}
+  .product .p-sub{color:var(--ink-3);font-size:12px;margin-top:2px;}
+  .product .p-mark{
+    position:absolute;top:13px;right:13px;width:22px;height:22px;border-radius:50%;
+    border:2px solid var(--border);background:#fff;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .product .p-mark .ico{width:12px;height:12px;color:#fff;opacity:0;transition:.15s;}
+  .product:has(input:checked){
+    border-color:var(--green-500);background:linear-gradient(180deg,var(--green-50),#fff);
+    box-shadow:0 0 0 3px rgba(39,168,98,.12);
+  }
+  .product:has(input:checked) .p-mark{background:var(--green-500);border-color:var(--green-500);}
+  .product:has(input:checked) .p-mark .ico{opacity:1;}
+
+  /* Doc checklist (for step 3) */
+  .doc-check{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .docopt{
+    display:flex;align-items:center;gap:11px;
+    border:1.5px solid var(--border);border-radius:11px;background:var(--surface);
+    padding:11px 13px;cursor:pointer;transition:.15s;position:relative;
+  }
+  .docopt:hover{border-color:#CFE2C2;}
+  .docopt input{position:absolute;opacity:0;pointer-events:none;}
+  .docopt .box{
+    width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);background:#fff;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .docopt .box .ico{width:13px;height:13px;color:#fff;opacity:0;}
+  .docopt .d-name{font-weight:700;font-size:14px;}
+  .docopt .d-sub{color:var(--ink-3);font-size:11.5px;margin-top:1px;}
+  .docopt .d-text{flex:1;min-width:0;}
+  .docopt:has(input:checked){border-color:var(--green-500);background:var(--green-50);}
+  .docopt:has(input:checked) .box{background:var(--green-500);border-color:var(--green-500);}
+  .docopt:has(input:checked) .box .ico{opacity:1;}
+
+  /* Slider */
+  .slider-row{display:flex;align-items:center;gap:14px;}
+  .slider-row input[type=range]{flex:1;-webkit-appearance:none;height:6px;border-radius:6px;background:#E7EAE2;outline:0;}
+  .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--green-600);box-shadow:0 0 0 4px rgba(39,168,98,.18);cursor:pointer;}
+  .slider-row input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--green-600);border:0;box-shadow:0 0 0 4px rgba(39,168,98,.18);cursor:pointer;}
+  .slider-row .val{min-width:120px;text-align:right;font-weight:800;font-size:16px;letter-spacing:-.3px;font-variant-numeric:tabular-nums;}
+
+  /* Review (step 4) */
+  .review-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .review-row{
+    background:var(--surface-2);border:1px solid var(--border-soft);
+    border-radius:11px;padding:12px 14px;
+  }
+  .rv-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);}
+  .rv-val{font-size:14.5px;font-weight:700;color:var(--ink);margin-top:3px;letter-spacing:-.1px;}
+  .rv-val.muted{color:var(--ink-3);font-weight:600;font-style:italic;}
+  .doc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .doc-chips .chip{
+    background:#fff;border:1px solid var(--border);border-radius:7px;padding:3px 9px;
+    font-size:12px;font-weight:700;color:var(--ink-2);
+  }
+
+  .notice{
+    display:flex;gap:12px;align-items:flex-start;
+    background:var(--green-50);border:1px solid #CFE9D6;color:var(--green-700);
+    border-radius:12px;padding:13px 15px;margin-top:18px;
+  }
+  .notice .ico{width:18px;height:18px;flex-shrink:0;margin-top:1px;}
+  .notice b{font-weight:800;}
+  .notice p{margin:0;font-size:13px;line-height:1.5;}
+
+  /* Footer actions */
+  .form-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:26px;padding-top:22px;border-top:1px solid var(--border-soft);
+  }
+  .step-progress{font-size:12.5px;color:var(--ink-3);font-weight:700;letter-spacing:.4px;}
+  .step-progress strong{color:var(--ink);font-weight:800;}
+
+  /* Buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:inherit;font-weight:700;font-size:14px;
+    border-radius:11px;padding:11px 17px;cursor:pointer;
+    border:1px solid transparent;text-decoration:none;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn .ico{width:17px;height:17px;}
+  .btn-primary{
+    background:linear-gradient(180deg,var(--green-500),var(--green-600));color:#fff;
+    box-shadow:0 2px 8px -1px rgba(27,138,80,.4), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{box-shadow:0 5px 16px -3px rgba(27,138,80,.5);}
+  .btn-primary:disabled{background:#C7D2C8;box-shadow:none;cursor:not-allowed;color:#fff;}
+  .btn-dark{background:var(--ink);color:#fff;box-shadow:var(--shadow-sm);}
+  .btn-dark:hover{background:#0f1813;}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:var(--shadow-sm);}
+  .btn-ghost:hover{border-color:#d6dccf;background:var(--surface-2);}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px;}
+
+  /* ============ SUCCESS SCREEN ============ */
+  .success-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);box-shadow:var(--shadow-md);
+    padding:36px 36px 32px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .success-card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60% 80% at 50% 0%, rgba(200,242,79,.16), transparent 60%),
+      radial-gradient(50% 100% at 50% 110%, rgba(39,168,98,.10), transparent 60%);
+  }
+  .success-card > *{position:relative;z-index:1;}
+  .sx-badge{
+    width:68px;height:68px;border-radius:20px;margin:0 auto 18px;
+    background:linear-gradient(160deg,#EBF8EE,#DFF3E4);
+    border:1px solid #CFE9D6;color:var(--green-600);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sx-badge .ico{width:34px;height:34px;}
+  .sx-title{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:0 0 6px;}
+  .sx-sub{color:var(--ink-2);font-size:15px;margin:0 0 22px;max-width:48ch;text-wrap:pretty;margin-left:auto;margin-right:auto;}
+  .link-box{
+    display:flex;align-items:center;gap:10px;
+    background:var(--surface-2);border:1px dashed var(--border);
+    border-radius:13px;padding:11px 14px;
+    max-width:540px;margin:0 auto 18px;
+  }
+  .link-box .lk-url{
+    flex:1;text-align:left;font-family:'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size:13.5px;color:var(--ink);font-weight:600;letter-spacing:-.2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .channels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:540px;margin:0 auto 20px;}
+  .channel{
+    display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;
+    background:var(--surface);border:1px solid var(--border);border-radius:13px;cursor:pointer;
+    color:var(--ink-2);font-weight:700;font-size:13px;transition:.15s;
+  }
+  .channel:hover{border-color:#CFE2C2;color:var(--green-700);transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+  .channel .c-ico{
+    width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:var(--green-50);color:var(--green-600);
+  }
+  .channel .c-ico .ico{width:18px;height:18px;}
+  .sx-actions{display:flex;gap:10px;justify-content:center;margin-top:8px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;font-weight:700;font-size:13.5px;
+    padding:11px 18px;border-radius:11px;box-shadow:var(--shadow-md);
+    display:flex;align-items:center;gap:8px;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast .ico{width:15px;height:15px;color:var(--green-500);}
+
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{position:relative;height:auto;}
+    .nav{overflow:visible;}
+    .grid-2c, .product-grid, .doc-check, .review-grid, .channels{grid-template-columns:1fr;}
+    .step .sname{display:none;}
+    .topbar{padding:12px 16px;}
+    .page{padding:24px 16px 60px;}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17M7.5 12.5h6M7.5 15.5h4"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.4M12 19.1v2.4M21.5 12h-2.4M4.9 12H2.5M18.7 5.3l-1.7 1.7M7 17l-1.7 1.7M18.7 18.7 17 17M7 7 5.3 5.3"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.8-2.8 3-4.5 6-4.5s5.2 1.7 6 4.5"/><circle cx="17" cy="8" r="2.5"/><path d="M15.5 14c2.5.2 4.6 1.8 5.5 4.5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H15"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4 4 10-10.5"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18M6.5 14.5h4"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16v2.5a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5V16M16 16v2.5a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5V16"/><path d="M4 16h16v-3.5L17.5 7H6.5L4 12.5V16Z"/><circle cx="7.5" cy="13.5" r="1.2"/><circle cx="16.5" cy="13.5" r="1.2"/></symbol>
+  <symbol id="i-account" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18M6.5 14h5"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="6.5" rx="6" ry="2.8"/><path d="M3 6.5v5c0 1.5 2.7 2.8 6 2.8s6-1.3 6-2.8v-5"/><path d="M9 14.3v3c0 1.5 2.7 2.8 6 2.8s6-1.3 6-2.8v-5c0-1.5-2.7-2.8-6-2.8"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4 3 7 7 8.5 4-1.5 7-4.5 7-8.5V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3.5" width="12.5" height="14" rx="2.5"/><path d="M16 17.5V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 20V8.5A1.5 1.5 0 0 1 5.5 7H8"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-4 4v-4H4V5Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 12 20l-8 0Z"/><path d="M8 11.5c.5 2 2 3.5 4 4l1.5-1.2 2.5.8c0 1.5-1.5 2.4-3 2A8 8 0 0 1 7 14c-.4-1.5.5-3 2-3l.8 2.5L8 11.5Z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.7 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12.3 17"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.7v.1"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5 19.5 10 9 20.5H3.5V15L14 4.5Z"/><path d="m12 6.5 5.5 5.5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="branch-dashboard.html#dashboard">
+      <div class="logo">VM</div>
+      <div>
+        <div class="b-name">VerifyMe Global</div>
+        <div class="b-sub">Branch Console</div>
+      </div>
+    </a>
+
+    <div class="branch-ctx" title="Switch branch">
+      <div class="bclogo">SBI</div>
+      <div class="bcbody">
+        <div class="bcname">MG Road, Mumbai</div>
+        <div class="bcsub">IFSC · SBIN0001234</div>
+      </div>
+      <svg class="bcswap"><use href="#i-swap"/></svg>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-section">Workflow</p>
+      <a class="nav-item" href="branch-dashboard.html#dashboard"><svg class="ico"><use href="#i-grid"/></svg><span class="lbl">Dashboard</span></a>
+      <a class="nav-item parent-open" href="branch-dashboard.html#applications"><svg class="ico"><use href="#i-apps"/></svg><span class="lbl">Applications</span><svg class="chev"><use href="#i-chev"/></svg></a>
+      <div class="subnav open">
+        <a class="sub-item" href="branch-dashboard.html#applications-new"><span class="dot d-new"></span><span class="sub-lbl">New</span><span class="cnt">5</span></a>
+        <a class="sub-item" href="branch-dashboard.html#applications-pending"><span class="dot d-rev"></span><span class="sub-lbl">Pending</span><span class="cnt">12</span></a>
+        <a class="sub-item" href="branch-dashboard.html#applications-rejected"><span class="dot d-rej"></span><span class="sub-lbl">Rejected</span><span class="cnt">2</span></a>
+      </div>
+      <a class="nav-item is-active" href="initiate-application.html"><svg class="ico"><use href="#i-link"/></svg><span class="lbl">Initiate Application</span></a>
+
+      <p class="nav-section">Branch</p>
+      <a class="nav-item" href="branch-dashboard.html#managers"><svg class="ico"><use href="#i-team"/></svg><span class="lbl">Managers</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-settings"/></svg><span class="lbl">Settings</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="me-row">
+        <div class="me-av">PS</div>
+        <div>
+          <div class="me-name">Priya Sharma</div>
+          <div class="me-role">Branch Manager</div>
+        </div>
+      </div>
+      <a class="nav-item"><svg class="ico"><use href="#i-logout"/></svg><span class="lbl">Sign Out</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="crumb">
+    <a href="branch-dashboard.html">Dashboard</a>
+    <span class="sep">/</span>
+    <span class="cur">Initiate Application</span>
+  </div>
+  <span class="branch-tag"><span class="bg">SBI</span>MG Road, Mumbai</span>
+  <a class="back-link" href="branch-dashboard.html"><svg class="ico"><use href="#i-back"/></svg>Back</a>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="wrap">
+
+    <!-- HEAD -->
+    <div class="page-head" id="pageHead">
+      <h1>Initiate New Application</h1>
+      <p>Fill in basic details and pre-select a product — we'll generate a personalised application link your customer can complete in minutes.</p>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="stepper-wrap" id="stepperWrap">
+      <div class="stepper" id="stepper">
+        <div class="step current" data-step="1">
+          <div class="sdot">1</div>
+          <div class="sconn"></div>
+          <div class="slabel">STEP 1</div>
+          <div class="sname">Customer</div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="sdot">2</div>
+          <div class="sconn"></div>
+          <div class="slabel">STEP 2</div>
+          <div class="sname">Product</div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="sdot">3</div>
+          <div class="sconn"></div>
+          <div class="slabel">STEP 3</div>
+          <div class="sname">Pre-fill &amp; Docs</div>
+        </div>
+        <div class="step" data-step="4">
+          <div class="sdot">4</div>
+          <div class="slabel">STEP 4</div>
+          <div class="sname">Review &amp; Send</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM CARD (steps render inside) -->
+    <div class="form-card" id="formCard">
+
+      <!-- ============ STEP 1 ============ -->
+      <div class="step-pane" data-pane="1">
+        <div class="step-eyebrow">Step 1 of 4</div>
+        <h2 class="step-title">Who is this application for?</h2>
+        <p class="step-sub">Enter the customer's basic contact details. They'll receive the application link here.</p>
+
+        <div class="grid-2c">
+          <div class="field">
+            <label>Full Name<span class="req">*</span></label>
+            <input class="input" id="custName" placeholder="e.g. Rajesh Kumar" value="Rajesh Kumar" />
+          </div>
+          <div class="field">
+            <label>Mobile Number<span class="req">*</span></label>
+            <div class="input-prefix">
+              <span class="pfx">+91</span>
+              <input class="input tnum" id="custMobile" placeholder="98765 43210" value="98765 43210" maxlength="11" />
+            </div>
+          </div>
+          <div class="field full">
+            <label>Email Address<span class="req">*</span></label>
+            <input class="input" id="custEmail" type="email" placeholder="customer@example.com" value="rajesh.kumar@example.com" />
+          </div>
+          <div class="field">
+            <label>Date of Birth</label>
+            <input class="input tnum" id="custDob" placeholder="DD / MM / YYYY" value="14 / 08 / 1989" />
+          </div>
+          <div class="field">
+            <label>PAN (optional)</label>
+            <input class="input" id="custPan" placeholder="AAAPA1234A" value="" style="text-transform:uppercase;" />
+          </div>
+          <div class="field full">
+            <label>Internal Note <span class="help" style="font-weight:500;margin-left:6px;">(visible only to your team)</span></label>
+            <textarea class="textarea" id="custNote" placeholder="e.g. Walk-in customer, refer to S. Mehta"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ STEP 2 ============ -->
+      <div class="step-pane" data-pane="2" style="display:none;">
+        <div class="step-eyebrow">Step 2 of 4</div>
+        <h2 class="step-title">What's the customer applying for?</h2>
+        <p class="step-sub">Pick the product. We'll pre-select this on the customer's application so they can't get the wrong form.</p>
+
+        <div class="product-grid" id="productGrid">
+          <label class="product g">
+            <input type="radio" name="product" value="Home Loan" data-sub="Property purchase, refinance, top-up" checked />
+            <div class="p-mark"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="p-ico"><svg class="ico"><use href="#i-home"/></svg></div>
+            <div class="p-name">Home Loan</div>
+            <div class="p-sub">Purchase · Refinance</div>
+          </label>
+          <label class="product b">
+            <input type="radio" name="product" value="Personal Loan" data-sub="Unsecured · up to ₹40L" />
+            <div class="p-mark"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="p-ico"><svg class="ico"><use href="#i-coins"/></svg></div>
+            <div class="p-name">Personal Loan</div>
+            <div class="p-sub">Unsecured · quick</div>
+          </label>
+          <label class="product r">
+            <input type="radio" name="product" value="Car Loan" data-sub="New or used vehicle financing" />
+            <div class="p-mark"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="p-ico"><svg class="ico"><use href="#i-car"/></svg></div>
+            <div class="p-name">Car Loan</div>
+            <div class="p-sub">New &amp; used vehicles</div>
+          </label>
+          <label class="product l">
+            <input type="radio" name="product" value="NRE / NRO Account" data-sub="Savings account for NRI customers" />
+            <div class="p-mark"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="p-ico"><svg class="ico"><use href="#i-account"/></svg></div>
+            <div class="p-name">NRE / NRO Account</div>
+            <div class="p-sub">NRI savings</div>
+          </label>
+          <label class="product v">
+            <input type="radio" name="product" value="Fixed Deposit" data-sub="Standard or NRE FD" />
+            <div class="p-mark"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="p-ico"><svg class="ico"><use href="#i-card"/></svg></div>
+            <div class="p-name">Fixed Deposit</div>
+            <div class="p-sub">Standard · NRE</div>
+          </label>
+          <label class="product a">
+            <input type="radio" name="product" value="Credit Card" data-sub="Pre-approved cards" />
+            <div class="p-mark"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="p-ico"><svg class="ico"><use href="#i-cc"/></svg></div>
+            <div class="p-name">Credit Card</div>
+            <div class="p-sub">Pre-approved offers</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- ============ STEP 3 ============ -->
+      <div class="step-pane" data-pane="3" style="display:none;">
+        <div class="step-eyebrow">Step 3 of 4</div>
+        <h2 class="step-title">Pre-fill details &amp; documents</h2>
+        <p class="step-sub">Set the loan parameters and pick which documents the customer must upload. They can still edit fields on their end.</p>
+
+        <div class="grid-2c">
+          <div class="field full">
+            <label>Loan Amount</label>
+            <div class="slider-row">
+              <input type="range" id="loanAmt" min="100000" max="20000000" step="100000" value="4500000" />
+              <span class="val tnum" id="loanAmtVal">₹ 45,00,000</span>
+            </div>
+            <span class="help">Min ₹1L · Max ₹2Cr</span>
+          </div>
+          <div class="field">
+            <label>Tenure</label>
+            <select class="select" id="tenure">
+              <option>5 years</option>
+              <option>10 years</option>
+              <option>15 years</option>
+              <option selected>20 years</option>
+              <option>25 years</option>
+              <option>30 years</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Pre-approved CIBIL Band</label>
+            <select class="select" id="cibilBand">
+              <option>Any score</option>
+              <option>650+</option>
+              <option selected>700+</option>
+              <option>750+</option>
+              <option>800+</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Purpose / Notes for customer</label>
+            <textarea class="textarea" id="purpose" placeholder="e.g. Refinance from HDFC at lower rate. Documents required by 25 Jun.">Refinance existing loan at preferential rate.</textarea>
+          </div>
+
+          <div class="field full">
+            <label style="margin-bottom:8px;">Documents to request</label>
+            <div class="doc-check" id="docCheck">
+              <label class="docopt">
+                <input type="checkbox" value="Aadhaar Card" checked />
+                <div class="box"><svg class="ico"><use href="#i-check"/></svg></div>
+                <div class="d-text">
+                  <div class="d-name">Aadhaar Card</div>
+                  <div class="d-sub">Front &amp; back · masked</div>
+                </div>
+              </label>
+              <label class="docopt">
+                <input type="checkbox" value="PAN Card" checked />
+                <div class="box"><svg class="ico"><use href="#i-check"/></svg></div>
+                <div class="d-text">
+                  <div class="d-name">PAN Card</div>
+                  <div class="d-sub">Auto-extracted</div>
+                </div>
+              </label>
+              <label class="docopt">
+                <input type="checkbox" value="Salary Slips (3mo)" checked />
+                <div class="box"><svg class="ico"><use href="#i-check"/></svg></div>
+                <div class="d-text">
+                  <div class="d-name">Salary Slips</div>
+                  <div class="d-sub">Last 3 months</div>
+                </div>
+              </label>
+              <label class="docopt">
+                <input type="checkbox" value="Bank Statement (6mo)" checked />
+                <div class="box"><svg class="ico"><use href="#i-check"/></svg></div>
+                <div class="d-text">
+                  <div class="d-name">Bank Statement</div>
+                  <div class="d-sub">Last 6 months</div>
+                </div>
+              </label>
+              <label class="docopt">
+                <input type="checkbox" value="Address Proof" />
+                <div class="box"><svg class="ico"><use href="#i-check"/></svg></div>
+                <div class="d-text">
+                  <div class="d-name">Address Proof</div>
+                  <div class="d-sub">Utility bill · rent agt.</div>
+                </div>
+              </label>
+              <label class="docopt">
+                <input type="checkbox" value="Property Documents" />
+                <div class="box"><svg class="ico"><use href="#i-check"/></svg></div>
+                <div class="d-text">
+                  <div class="d-name">Property Documents</div>
+                  <div class="d-sub">Agreement · NOC</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ STEP 4 ============ -->
+      <div class="step-pane" data-pane="4" style="display:none;">
+        <div class="step-eyebrow">Step 4 of 4</div>
+        <h2 class="step-title">Review &amp; send the link</h2>
+        <p class="step-sub">Quick check before we generate the link. The customer will see a pre-filled application keyed to your branch.</p>
+
+        <div class="review-grid" id="reviewGrid">
+          <div class="review-row">
+            <div class="rv-label">Bank</div>
+            <div class="rv-val">State Bank of India</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Branch</div>
+            <div class="rv-val">MG Road, Mumbai · SBIN0001234</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Customer Name</div>
+            <div class="rv-val" id="rvName">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Mobile</div>
+            <div class="rv-val tnum" id="rvMobile">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Email</div>
+            <div class="rv-val" id="rvEmail">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Date of Birth</div>
+            <div class="rv-val tnum" id="rvDob">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Product</div>
+            <div class="rv-val" id="rvProduct">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Loan Amount</div>
+            <div class="rv-val tnum" id="rvAmt">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Tenure</div>
+            <div class="rv-val" id="rvTenure">—</div>
+          </div>
+          <div class="review-row">
+            <div class="rv-label">Min. CIBIL</div>
+            <div class="rv-val" id="rvCibil">—</div>
+          </div>
+          <div class="review-row" style="grid-column:1/-1;">
+            <div class="rv-label">Documents to request</div>
+            <div class="doc-chips" id="rvDocs"></div>
+          </div>
+          <div class="review-row" style="grid-column:1/-1;">
+            <div class="rv-label">Notes to customer</div>
+            <div class="rv-val" id="rvPurpose">—</div>
+          </div>
+        </div>
+
+        <div class="notice">
+          <svg class="ico"><use href="#i-shield"/></svg>
+          <p><b>Secure handoff.</b> The link is unique to this customer, expires in 7 days, and can only be opened once. We'll auto-fill the bank, branch and product so they can't accidentally apply elsewhere.</p>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="form-foot">
+        <button class="btn btn-ghost" id="backBtn" style="visibility:hidden;"><svg class="ico"><use href="#i-back"/></svg>Back</button>
+        <div class="step-progress"><strong id="curStep">1</strong> / <span>4</span></div>
+        <button class="btn btn-primary" id="nextBtn">Continue<svg class="ico"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ============ SUCCESS (rendered in place of form) ============ -->
+    <div class="success-card" id="successCard" style="display:none;">
+      <div class="sx-badge"><svg class="ico"><use href="#i-check-c"/></svg></div>
+      <h2 class="sx-title">Application link generated</h2>
+      <p class="sx-sub">A pre-filled application has been created for <strong id="sxName">Rajesh Kumar</strong>. Share the link via any channel — they'll land directly on the right form.</p>
+
+      <div class="link-box">
+        <span class="lk-url" id="sxUrl">https://verifyme.global/apply/VM-2025-1163</span>
+        <button class="btn btn-ghost btn-sm" id="copyBtn"><svg class="ico"><use href="#i-copy"/></svg>Copy</button>
+      </div>
+
+      <div class="channels">
+        <div class="channel" data-ch="SMS">
+          <div class="c-ico"><svg class="ico"><use href="#i-sms"/></svg></div>
+          Send via SMS
+        </div>
+        <div class="channel" data-ch="Email">
+          <div class="c-ico"><svg class="ico"><use href="#i-mail"/></svg></div>
+          Send via Email
+        </div>
+        <div class="channel" data-ch="WhatsApp">
+          <div class="c-ico"><svg class="ico"><use href="#i-wa"/></svg></div>
+          Send via WhatsApp
+        </div>
+      </div>
+
+      <div class="sx-actions">
+        <a class="btn btn-ghost" href="branch-dashboard.html"><svg class="ico"><use href="#i-back"/></svg>Back to Dashboard</a>
+        <button class="btn btn-dark" id="startAnother"><svg class="ico"><use href="#i-edit"/></svg>Initiate Another</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg class="ico"><use href="#i-check"/></svg><span id="toastMsg">Copied</span></div>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var current = 1;
+  var TOTAL = 4;
+  var panes  = document.querySelectorAll('.step-pane');
+  var steps  = document.querySelectorAll('.stepper .step');
+  var backBtn = document.getElementById('backBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curStep = document.getElementById('curStep');
+
+  function showStep(n){
+    current = n;
+    panes.forEach(function(p){ p.style.display = (+p.dataset.pane === n) ? '' : 'none'; });
+    steps.forEach(function(s){
+      var idx = +s.dataset.step;
+      s.classList.remove('done','current');
+      if(idx < n) s.classList.add('done');
+      else if(idx === n) s.classList.add('current');
+      var dot = s.querySelector('.sdot');
+      if(idx < n) dot.innerHTML = '<svg class="ico"><use href="#i-check"/></svg>';
+      else dot.textContent = idx;
+    });
+    curStep.textContent = n;
+    backBtn.style.visibility = n === 1 ? 'hidden' : 'visible';
+    if(n === TOTAL){
+      nextBtn.innerHTML = '<svg class="ico"><use href="#i-link"/></svg>Generate &amp; Send Link';
+    } else {
+      nextBtn.innerHTML = 'Continue<svg class="ico"><use href="#i-arrow"/></svg>';
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function fillReview(){
+    var name   = document.getElementById('custName').value || '—';
+    var mobile = document.getElementById('custMobile').value || '—';
+    var email  = document.getElementById('custEmail').value || '—';
+    var dob    = document.getElementById('custDob').value || '—';
+    var prod   = document.querySelector('input[name="product"]:checked');
+    var amt    = +document.getElementById('loanAmt').value || 0;
+    var tenure = document.getElementById('tenure').value;
+    var cibil  = document.getElementById('cibilBand').value;
+    var purpose= document.getElementById('purpose').value || '—';
+
+    document.getElementById('rvName').textContent = name;
+    document.getElementById('rvMobile').textContent = '+91 ' + mobile;
+    document.getElementById('rvEmail').textContent = email;
+    document.getElementById('rvDob').textContent = dob;
+    document.getElementById('rvProduct').textContent = prod ? prod.value : '—';
+    document.getElementById('rvAmt').textContent = '₹ ' + (amt).toLocaleString('en-IN');
+    document.getElementById('rvTenure').textContent = tenure;
+    document.getElementById('rvCibil').textContent = cibil;
+    document.getElementById('rvPurpose').textContent = purpose;
+
+    var chips = '';
+    document.querySelectorAll('#docCheck input:checked').forEach(function(c){
+      chips += '<span class="chip">'+c.value+'</span>';
+    });
+    document.getElementById('rvDocs').innerHTML = chips || '<span class="rv-val muted">None selected</span>';
+  }
+
+  function validateStep(n){
+    if(n === 1){
+      var name = document.getElementById('custName').value.trim();
+      var mob  = document.getElementById('custMobile').value.trim();
+      var em   = document.getElementById('custEmail').value.trim();
+      if(!name || !mob || !em){
+        showToast('Please fill in name, mobile and email');
+        return false;
+      }
+    }
+    if(n === 2){
+      if(!document.querySelector('input[name="product"]:checked')){
+        showToast('Pick a product first');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  nextBtn.addEventListener('click', function(){
+    if(!validateStep(current)) return;
+    if(current < TOTAL){
+      if(current === 3) fillReview();
+      showStep(current + 1);
+    } else {
+      submitApplication();
+    }
+  });
+  backBtn.addEventListener('click', function(){
+    if(current > 1) showStep(current - 1);
+  });
+
+  // Loan amount slider live label
+  var loanAmt = document.getElementById('loanAmt');
+  var loanAmtVal = document.getElementById('loanAmtVal');
+  function fmt(v){
+    v = +v;
+    if(v >= 10000000) return '₹ ' + (v/10000000).toFixed(2).replace(/\.00$/,'') + ' Cr';
+    if(v >= 100000)   return '₹ ' + (v/100000).toFixed(2).replace(/\.00$/,'') + ' L';
+    return '₹ ' + v.toLocaleString('en-IN');
+  }
+  loanAmt.addEventListener('input', function(){ loanAmtVal.textContent = fmt(loanAmt.value); });
+  loanAmtVal.textContent = fmt(loanAmt.value);
+
+  // Submit / generate link
+  function submitApplication(){
+    // generate fake app id
+    var id = 'VM-2025-' + Math.floor(1163 + Math.random()*200);
+    document.getElementById('sxUrl').textContent = 'https://verifyme.global/apply/' + id;
+    document.getElementById('sxName').textContent = document.getElementById('custName').value || 'your customer';
+    document.getElementById('formCard').style.display = 'none';
+    document.getElementById('stepperWrap').style.display = 'none';
+    document.getElementById('pageHead').style.display = 'none';
+    document.getElementById('successCard').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // Copy
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var url = document.getElementById('sxUrl').textContent;
+    var ta = document.createElement('textarea');
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    showToast('Link copied to clipboard');
+  });
+
+  // Channels
+  document.querySelectorAll('.channel').forEach(function(ch){
+    ch.addEventListener('click', function(){
+      showToast(ch.dataset.ch + ' sent to customer');
+    });
+  });
+
+  // Start another
+  document.getElementById('startAnother').addEventListener('click', function(){
+    document.getElementById('successCard').style.display = 'none';
+    document.getElementById('formCard').style.display = '';
+    document.getElementById('stepperWrap').style.display = '';
+    document.getElementById('pageHead').style.display = '';
+    showStep(1);
+  });
+
+  // Toast
+  var toast = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+  var toastT = null;
+  function showToast(msg){
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+})();
+</script>
+</body>
+</html>

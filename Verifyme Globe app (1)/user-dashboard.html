@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyMe Global — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    /* surfaces */
+    --bg:#F4F6F1;
+    --surface:#FFFFFF;
+    --surface-2:#FBFCFA;
+    --border:#E7EAE2;
+    --border-soft:#EEF1EA;
+
+    /* ink */
+    --ink:#16211B;
+    --ink-2:#5B6B60;
+    --ink-3:#8C988E;
+
+    /* brand greens */
+    --green-700:#177045;
+    --green-600:#1B8A50;
+    --green-500:#27A862;
+    --green-50:#E8F5ED;
+    --lime:#C8F24F;
+    --lime-deep:#A9D838;
+
+    /* status */
+    --amber:#B7791F;
+    --amber-bg:#FBF1DC;
+    --amber-line:#EBA92E;
+    --blue:#2D6CDF;
+    --blue-bg:#E9F0FD;
+    --rose:#C0413C;
+    --rose-bg:#FBEBEA;
+    --slate-bg:#EEF1ED;
+
+    --shadow-sm:0 1px 2px rgba(20,40,25,.05), 0 1px 3px rgba(20,40,25,.04);
+    --shadow-md:0 6px 20px -8px rgba(20,45,28,.18), 0 2px 6px rgba(20,45,28,.05);
+    --radius:16px;
+    --radius-lg:20px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    font-size:15px;
+    line-height:1.5;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  /* ============ LAYOUT ============ */
+  .app{display:grid;grid-template-columns:264px 1fr;min-height:100vh;}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+    padding:18px 14px 14px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 8px 16px;
+  }
+  .brand .logo{
+    width:42px;height:42px;border-radius:12px;
+    background:#16211B;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;
+    color:var(--lime);
+    box-shadow:inset 0 0 0 1px rgba(200,242,79,.18);
+    flex-shrink:0;
+  }
+  .brand .b-name{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;}
+  .brand .b-sub{font-size:11.5px;color:var(--ink-3);font-weight:500;letter-spacing:.2px;}
+
+  .nav{flex:1;overflow-y:auto;padding-top:4px;}
+  .nav::-webkit-scrollbar{width:0;}
+  .nav-section{
+    font-size:10.5px;font-weight:700;letter-spacing:.9px;
+    text-transform:uppercase;color:var(--ink-3);
+    padding:14px 10px 6px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:10px;
+    color:var(--ink-2);font-weight:500;font-size:14.5px;
+    text-decoration:none;cursor:pointer;
+    position:relative;transition:background .15s, color .15s;
+  }
+  .nav-item:hover{background:var(--surface-2);color:var(--ink);}
+  .nav-item .ico{width:19px;height:19px;flex-shrink:0;color:var(--ink-3);transition:color .15s;}
+  .nav-item:hover .ico{color:var(--ink-2);}
+  .nav-item .lbl{flex:1;}
+  .nav-item .badge{
+    background:var(--rose);color:#fff;font-size:11px;font-weight:700;
+    min-width:19px;height:19px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px;
+  }
+  .nav-item .chev{width:15px;height:15px;color:var(--ink-3);}
+
+  /* expandable group */
+  .subnav{padding:2px 0 4px 0;margin-left:26px;border-left:1.5px solid var(--border);}
+  .sub-item{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 10px 7px 14px;margin-left:-1.5px;
+    color:var(--ink-2);font-weight:500;font-size:14px;
+    text-decoration:none;border-radius:0 9px 9px 0;cursor:pointer;
+    border-left:1.5px solid transparent;transition:.15s;
+  }
+  .sub-item .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex-shrink:0;}
+  .sub-item:hover{color:var(--ink);}
+  .sub-item.active{
+    color:var(--green-700);font-weight:700;
+    border-left-color:var(--green-600);
+    background:linear-gradient(90deg, var(--green-50), transparent);
+  }
+  .sub-item.active .dot{background:var(--green-600);box-shadow:0 0 0 3px rgba(39,168,98,.16);}
+
+  .nav-item.parent-open{color:var(--ink);font-weight:600;}
+  .nav-item.parent-open .ico{color:var(--green-600);}
+
+  .side-foot{border-top:1px solid var(--border-soft);padding-top:10px;margin-top:6px;}
+
+  /* ============ MAIN ============ */
+  .main{min-width:0;padding:26px 34px 60px;}
+  .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px;}
+
+  /* hero */
+  .hero{
+    position:relative;overflow:hidden;
+    border-radius:var(--radius-lg);
+    border:1px solid var(--border);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(200,242,79,.20), transparent 46%),
+      radial-gradient(120% 130% at 88% 120%, rgba(39,168,98,.16), transparent 50%),
+      linear-gradient(180deg,#FFFFFF, #FBFDF8);
+    box-shadow:var(--shadow-sm);
+    padding:24px 26px;
+    display:flex;flex-direction:column;gap:20px;
+  }
+  .hero.is-hidden{display:none;}
+  .hero-head{
+    position:relative;z-index:1;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:repeating-linear-gradient(115deg, rgba(22,33,27,.018) 0 1px, transparent 1px 22px);
+  }
+  .hero .h-eyebrow{
+    font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--green-700);margin-bottom:7px;
+  }
+  .hero h1{font-size:31px;font-weight:800;letter-spacing:-.8px;margin:0 0 12px;white-space:nowrap;}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(39,168,98,.1);color:var(--green-700);
+    border:1px solid rgba(39,168,98,.22);
+    font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .pill .blip{width:7px;height:7px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.18);}
+
+  /* hero completion strip (merged profile prompt) */
+  .hero-complete{
+    position:relative;z-index:1;
+    display:flex;align-items:center;gap:18px;
+    background:rgba(255,255,255,.66);
+    border:1px solid var(--border);
+    border-radius:15px;padding:14px 16px;
+  }
+  .hero-complete .hc-body{flex:1;min-width:0;}
+  .hc-title{font-weight:800;font-size:16px;letter-spacing:-.3px;}
+  .hc-sub{color:var(--ink-2);font-size:13.5px;line-height:1.45;margin-top:2px;max-width:60ch;text-wrap:pretty;}
+  .hc-sub strong{color:var(--ink);font-weight:700;}
+  .ring{
+    position:relative;width:64px;height:64px;border-radius:50%;flex-shrink:0;
+    background:conic-gradient(from -90deg, var(--lime-deep), var(--green-600) calc(var(--p)*1%), #E4E8E0 calc(var(--p)*1%));
+    display:grid;place-items:center;
+  }
+  .ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,40,25,.04);}
+  .ring span{position:relative;font-weight:800;font-size:15px;letter-spacing:-.6px;color:var(--ink);}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:inherit;font-weight:700;font-size:14px;
+    border-radius:11px;padding:11px 17px;cursor:pointer;
+    border:1px solid transparent;text-decoration:none;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;}
+  .btn:active{transform:translateY(1px);}
+  .btn .ico{width:17px;height:17px;}
+  .btn-primary{
+    background:linear-gradient(180deg,var(--green-500),var(--green-600));
+    color:#fff;box-shadow:0 2px 8px -1px rgba(27,138,80,.4), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{box-shadow:0 5px 16px -3px rgba(27,138,80,.5);}
+  .btn-dark{background:var(--ink);color:#fff;box-shadow:var(--shadow-sm);}
+  .btn-dark:hover{background:#0f1813;}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:var(--shadow-sm);}
+  .btn-ghost:hover{border-color:#d6dccf;background:var(--surface-2);}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px;}
+
+  /* card base */
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  }
+  .card-pad{padding:20px 22px;}
+
+  /* dashboard panels */
+  .dash-panel{display:none;flex-direction:column;gap:18px;min-width:0;overflow-anchor:none;}
+  .dash-panel.is-active{display:flex;}
+  .applications-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .applications-head h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.6px;}
+  .applications-head p{margin:4px 0 0;color:var(--ink-2);font-size:14px;max-width:62ch;}
+  .table-scroll{overflow-x:auto;margin-top:6px;}
+  .table-scroll table{min-width:760px;}
+  .profile-frame-shell{
+    border:1px solid var(--border);border-radius:var(--radius-lg);
+    background:var(--surface);box-shadow:var(--shadow-sm);
+    padding:20px;overflow:hidden;
+  }
+  .profile-frame{
+    display:block;width:100%;min-height:980px;border:0;background:transparent;
+  }
+
+  /* identity profile merged module */
+  .ip-flag{
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;
+    background:var(--amber-bg);color:var(--amber);border:1px solid #EFDCB1;
+  }
+  .ip-flag .ico{width:14px;height:14px;}
+  .ip-prompt{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    margin-top:18px;padding-top:16px;border-top:1px solid var(--border-soft);
+  }
+  .ip-msg{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.45;max-width:48ch;text-wrap:pretty;}
+  .ip-msg strong{color:var(--ink);font-weight:700;}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .stat{padding:18px 20px;position:relative;overflow:hidden;}
+  .stat .s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .stat .s-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;}
+  .stat .s-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+  .stat .s-ico .ico{width:18px;height:18px;}
+  .stat .s-num{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+  .stat .s-foot{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;color:var(--ink-2);white-space:nowrap;}
+  .trend{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:12.5px;padding:2px 7px;border-radius:7px;}
+  .trend .ico{width:13px;height:13px;}
+  .trend.up{color:var(--green-700);background:var(--green-50);}
+  .stat.tint-amber{background:linear-gradient(180deg,#FEFAF0,#fff);border-color:#F1E4C6;}
+  .stat.tint-amber .s-ico{background:#FAEFD2;color:var(--amber);}
+  .stat.tint-green{background:linear-gradient(180deg,#F1F9F3,#fff);border-color:#D8EBDD;}
+  .stat.tint-green .s-ico{background:var(--green-50);color:var(--green-600);}
+  .stat.tint-plain .s-ico{background:#EEF1EC;color:var(--ink-2);}
+
+  /* section heading */
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+  .sec-title{font-size:16.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;}
+  .sec-link{color:var(--green-700);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .sec-link .ico{width:15px;height:15px;}
+
+  /* profile strength composite */
+  .strength{display:grid;grid-template-columns:1fr 240px;gap:6px;align-items:center;}
+  .strength .s-main{padding:22px 24px;}
+  .strength .s-gauge{
+    border-left:1px solid var(--border-soft);
+    align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:18px 16px;
+  }
+  .seg-bar{display:flex;gap:6px;margin:16px 0 16px;}
+  .seg{height:9px;border-radius:6px;flex:1;background:#E7EAE3;}
+  .seg.done{background:linear-gradient(90deg,var(--lime-deep),var(--green-500));}
+  .seg.warn{background:linear-gradient(90deg,#F2C14B,var(--amber-line));}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;
+    border:1px solid var(--border);background:var(--surface-2);color:var(--ink-2);white-space:nowrap;
+  }
+  .chip .ck{width:14px;height:14px;}
+  .chip.ok{background:var(--green-50);border-color:#CFE9D6;color:var(--green-700);}
+  .chip.ok .ck{color:var(--green-600);}
+  .chip.pend{background:var(--amber-bg);border-color:#EFDCB1;color:var(--amber);}
+  .chip.pend .dotc{width:6px;height:6px;border-radius:50%;background:var(--amber-line);}
+  .chip.none .dotc{width:6px;height:6px;border-radius:50%;background:var(--ink-3);}
+
+  .gauge{position:relative;width:200px;height:112px;margin-bottom:2px;}
+  .gauge .bar{
+    position:absolute;left:50%;bottom:6px;width:7px;height:34px;
+    margin-left:-3.5px;border-radius:5px;
+    transform-origin:50% 100%;
+  }
+  .gauge-center{
+    position:absolute;left:0;right:0;bottom:6px;text-align:center;
+  }
+  .gauge-center .g-num{font-size:30px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+  .gauge-center .g-lab{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);margin-top:2px;}
+
+  /* services */
+  .services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .svc{
+    padding:18px 18px 20px;text-decoration:none;color:inherit;display:block;
+    transition:transform .14s, box-shadow .15s, border-color .15s;cursor:pointer;
+  }
+  .svc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:#D8DECF;}
+  .svc .v-ico{
+    width:46px;height:46px;border-radius:13px;margin-bottom:30px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .svc .v-ico .ico{width:23px;height:23px;}
+  .svc .v-title{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;}
+  .svc .v-title .arr{width:16px;height:16px;color:var(--ink-3);transition:transform .15s, color .15s;}
+  .svc:hover .v-title .arr{transform:translate(3px,-3px);color:var(--green-600);}
+  .svc .v-sub{color:var(--ink-3);font-size:12.5px;margin-top:3px;}
+  .vc-green{background:var(--green-50);color:var(--green-600);}
+  .vc-lime{background:#EEF8D2;color:#5E7A12;}
+  .vc-blue{background:var(--blue-bg);color:var(--blue);}
+  .vc-violet{background:#EFEAFB;color:#6D4FD0;}
+
+  /* pending requests */
+  .req{display:flex;align-items:center;gap:15px;padding:16px 4px;border-top:1px solid var(--border-soft);}
+  .req:first-of-type{border-top:0;}
+  .req .bank{
+    width:42px;height:42px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:12px;letter-spacing:.3px;
+  }
+  .req .r-body{flex:1;min-width:0;}
+  .req .r-title{font-weight:700;font-size:14.5px;}
+  .req .r-sub{color:var(--ink-3);font-size:12.5px;margin-top:1px;}
+  .req .r-due{font-size:12.5px;font-weight:700;color:var(--rose);white-space:nowrap;}
+  .bank.sbi{background:#0A2C6B;}
+  .bank.hdfc{background:#0E5FB0;}
+  .bank.icici{background:#AE282C;}
+  .bank.axis{background:#97144D;}
+
+  /* table */
+  .tabs{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;}
+  .tab{
+    font-family:inherit;font-weight:600;font-size:12.5px;color:var(--ink-2);
+    padding:6px 13px;border-radius:7px;border:0;background:transparent;cursor:pointer;white-space:nowrap;
+  }
+  .tab.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);font-weight:700;}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;}
+  thead th{
+    text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--ink-3);padding:10px 14px;border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:15px 14px;border-bottom:1px solid var(--border-soft);font-size:14px;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr{transition:background .12s;}
+  tbody tr:hover{background:var(--surface-2);}
+  .td-bank{font-weight:700;}
+  .td-sub{color:var(--ink-2);}
+  .td-date{color:var(--ink-2);font-variant-numeric:tabular-nums;}
+  .status{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;white-space:nowrap;}
+  .status .sd{width:6px;height:6px;border-radius:50%;}
+  .status.prog{background:var(--blue-bg);color:var(--blue);} .status.prog .sd{background:var(--blue);}
+  .status.docs{background:var(--amber-bg);color:var(--amber);} .status.docs .sd{background:var(--amber-line);}
+  .status.appr{background:var(--green-50);color:var(--green-700);} .status.appr .sd{background:var(--green-500);}
+  .status.subm{background:var(--slate-bg);color:var(--ink-2);} .status.subm .sd{background:var(--ink-3);}
+  .row-act{color:var(--green-700);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .row-act .ico{width:14px;height:14px;}
+  .row-act:hover{text-decoration:underline;}
+
+  /* ============ MODAL ============ */
+  .overlay{
+    position:fixed;inset:0;z-index:120;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(12,22,16,.46);
+    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    opacity:0;visibility:hidden;transition:opacity .22s ease;
+  }
+  .overlay.open{opacity:1;visibility:visible;}
+  .modal{
+    width:100%;max-width:452px;background:var(--surface);
+    border-radius:24px;border:1px solid var(--border);
+    box-shadow:0 30px 70px -20px rgba(12,30,18,.45), 0 8px 24px rgba(12,30,18,.16);
+    padding:28px 28px 24px;position:relative;
+    transform:translateY(12px) scale(.97);opacity:0;
+    transition:transform .26s cubic-bezier(.2,.9,.3,1), opacity .26s;
+  }
+  .overlay.open .modal{transform:none;opacity:1;}
+  .m-close{
+    position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:10px;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink-3);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;
+  }
+  .m-close:hover{background:var(--surface-2);color:var(--ink);border-color:#d6dccf;}
+  .m-close .ico{width:17px;height:17px;}
+  .m-badge{
+    width:54px;height:54px;border-radius:16px;margin-bottom:18px;
+    background:linear-gradient(160deg,#EBF8EE,#DFF3E4);
+    border:1px solid #CFE9D6;color:var(--green-600);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .m-badge .ico{width:27px;height:27px;}
+  .m-title{font-size:23px;font-weight:800;letter-spacing:-.6px;margin:0 0 7px;}
+  .m-sub{color:var(--ink-2);font-size:14.5px;line-height:1.5;margin:0 0 20px;max-width:38ch;text-wrap:pretty;}
+  .doc-list{display:flex;flex-direction:column;gap:11px;margin-bottom:8px;}
+  .doc-row{
+    display:flex;align-items:center;gap:14px;padding:13px 14px;
+    border:1px solid var(--border);border-radius:15px;background:var(--surface);
+    cursor:pointer;transition:border-color .15s, box-shadow .15s, transform .12s;
+  }
+  .doc-row:hover{border-color:#CFE2C2;box-shadow:var(--shadow-sm);transform:translateY(-1px);}
+  .doc-tile{
+    width:46px;height:46px;border-radius:12px;flex-shrink:0;
+    background:var(--surface-2);border:1px solid var(--border-soft);color:var(--ink-2);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .doc-tile .ico{width:23px;height:23px;}
+  .doc-body{flex:1;min-width:0;}
+  .doc-name{font-weight:700;font-size:15px;}
+  .doc-meta{color:var(--ink-3);font-size:12.5px;margin-top:1px;}
+  .doc-status{
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;
+    background:var(--amber-bg);color:var(--amber);border:1px solid #EFDCB1;
+  }
+  .doc-status .sd{width:6px;height:6px;border-radius:50%;background:var(--amber-line);}
+  .m-trust{
+    display:flex;align-items:center;gap:8px;justify-content:center;
+    color:var(--ink-3);font-size:12px;font-weight:500;margin:16px 0 16px;
+  }
+  .m-trust .ico{width:14px;height:14px;color:var(--green-600);}
+  .btn-block{width:100%;justify-content:center;padding:14px;font-size:15px;border-radius:13px;}
+  .m-later{
+    display:block;width:100%;text-align:center;margin-top:12px;
+    background:none;border:0;font-family:inherit;cursor:pointer;
+    color:var(--ink-3);font-weight:600;font-size:13.5px;padding:6px;
+  }
+  .m-later:hover{color:var(--ink-2);}
+
+  /* ============ NAV COUNTS / DROPDOWN ============ */
+  .nav-item .chev{transition:transform .22s ease;}
+  .nav-item.parent-open .chev{transform:rotate(180deg);}
+  .subnav{
+    overflow:hidden;
+    max-height:0;opacity:0;
+    transition:max-height .26s ease, opacity .2s ease, margin .26s ease, padding .26s ease;
+  }
+  .subnav.open{max-height:340px;opacity:1;}
+  .sub-item{justify-content:flex-start;}
+  .sub-item .sub-lbl{flex:1;}
+  .sub-item .cnt{
+    font-size:11px;font-weight:700;color:var(--ink-3);
+    background:var(--surface-2);border:1px solid var(--border);
+    min-width:20px;height:19px;border-radius:7px;padding:0 6px;
+    display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+  }
+  .sub-item.active .cnt{background:#fff;border-color:#CFE9D6;color:var(--green-700);}
+  .sub-item .dot.d-prog{background:var(--blue);}
+  .sub-item .dot.d-subm{background:var(--ink-3);}
+  .sub-item .dot.d-appr{background:var(--green-500);}
+  .sub-item .dot.d-canc{background:var(--rose);}
+
+  /* ============ TWO-COLUMN DASHBOARD GRID ============ */
+  .grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0;}
+
+  /* ============ CIBIL SCORE ============ */
+  .cibil{padding:22px 24px;}
+  .cibil-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:4px;}
+  .cibil-head .c-eyebrow{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);}
+  .cibil-head h3{font-size:19px;font-weight:800;letter-spacing:-.4px;margin:2px 0 0;}
+  .cibil-head .c-date{font-size:12.5px;color:var(--ink-3);margin-top:3px;}
+  .c-delta{
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    background:var(--green-50);color:var(--green-700);border:1px solid #CFE9D6;
+    font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;
+  }
+  .c-delta .ico{width:15px;height:15px;}
+  .c-delta .muted{color:var(--ink-3);font-weight:600;}
+  .cibil .c-delta{display:none;}
+  .cibil[data-state="ready"] .c-delta{display:inline-flex;}
+  .cibil-idle,.cibil-fetching,.cibil-ready{display:none;}
+  .cibil[data-state="idle"] .cibil-idle{display:grid;}
+  .cibil[data-state="fetching"] .cibil-fetching{display:block;}
+  .cibil-idle{
+    grid-template-columns:1fr auto;gap:24px;align-items:center;
+    margin-top:16px;padding:18px;border:1px solid var(--border-soft);
+    border-radius:15px;background:linear-gradient(180deg,#FBFDF8,#fff);
+  }
+  .ci-title{font-size:20px;font-weight:800;letter-spacing:-.4px;margin:0 0 6px;}
+  .ci-copy{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.5;max-width:62ch;}
+  .ci-actions{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;}
+  .ci-note{
+    display:inline-flex;align-items:center;gap:7px;color:var(--ink-3);
+    font-size:12.5px;font-weight:600;
+  }
+  .ci-note .ico{width:14px;height:14px;color:var(--green-600);}
+  .ci-art{
+    width:178px;min-height:148px;border-radius:16px;
+    border:1px solid #DCE7D0;background:#F5FAEC;
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  }
+  .ci-art::before{
+    content:"";position:absolute;width:128px;height:128px;border-radius:50%;
+    border:18px solid #E1E9DA;border-bottom-color:var(--lime-deep);border-right-color:var(--green-500);
+    transform:rotate(-35deg);
+  }
+  .ci-art::after{
+    content:"CIBIL";position:relative;z-index:1;
+    width:74px;height:74px;border-radius:22px;background:#16211B;color:var(--lime);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;letter-spacing:.8px;box-shadow:var(--shadow-md);
+  }
+  .cibil-fetching{
+    margin-top:16px;padding:20px;border:1px solid #DCE9CE;
+    border-radius:15px;background:#FBFDF8;
+  }
+  .cf-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .cf-spinner{
+    width:42px;height:42px;border-radius:50%;
+    border:4px solid #E1E8DA;border-top-color:var(--green-600);
+    animation:spin .85s linear infinite;flex-shrink:0;
+  }
+  .cf-title{font-size:17px;font-weight:800;letter-spacing:-.3px;}
+  .cf-sub{font-size:13.5px;color:var(--ink-2);margin-top:1px;}
+  .cf-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .cf-step{
+    border:1px solid var(--border);border-radius:12px;background:#fff;
+    padding:12px;font-size:13px;font-weight:700;color:var(--ink-2);
+  }
+  .cf-step span{display:block;width:8px;height:8px;border-radius:50%;background:var(--green-500);margin-bottom:7px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .cibil-body{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;margin-top:10px;}
+  .cibil .cibil-ready{display:none;}
+  .cibil[data-state="ready"] .cibil-ready{display:grid;}
+  .cibil-gauge{position:relative;width:300px;flex-shrink:0;}
+  .cibil-gauge svg{display:block;width:100%;height:auto;}
+  .cg-center{position:absolute;left:0;right:0;bottom:26px;text-align:center;}
+  .cg-num{font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1;color:var(--ink);}
+  .cg-band{font-size:16px;font-weight:800;color:#E0A12B;margin-top:2px;letter-spacing:-.2px;}
+  .cg-ends{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:space-between;padding:0 6px;}
+  .cg-ends span{font-size:13px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+  .insights{min-width:0;}
+  .insights h4{font-size:15px;font-weight:800;letter-spacing:-.2px;margin:0 0 12px;}
+  .ins-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border-soft);}
+  .ins-row:first-of-type{border-top:0;}
+  .ins-name{font-size:14px;color:var(--ink-2);font-weight:500;white-space:nowrap;}
+  .ins-val{font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:7px;}
+  .ins-val .ico{width:15px;height:15px;}
+  .ins-val.exc{color:var(--green-700);}
+  .ins-val.good{color:var(--green-600);}
+  .ins-val.fair{color:var(--amber);}
+
+  /* ============ OFFERS FOR YOU ============ */
+  .offer{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid var(--border-soft);}
+  .offer:first-of-type{border-top:0;}
+  .offer .o-ico{
+    width:42px;height:42px;border-radius:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .offer .o-ico .ico{width:21px;height:21px;}
+  .o-ico.g{background:var(--green-50);color:var(--green-600);}
+  .o-ico.b{background:var(--blue-bg);color:var(--blue);}
+  .o-ico.v{background:#EFEAFB;color:#6D4FD0;}
+  .offer .o-body{flex:1;min-width:0;}
+  .offer .o-title{font-weight:700;font-size:14.5px;letter-spacing:-.1px;}
+  .offer .o-sub{color:var(--ink-3);font-size:12.5px;margin-top:1px;}
+  .offer .o-rate{font-weight:800;font-size:13px;white-space:nowrap;padding:6px 11px;border-radius:999px;}
+  .o-rate.g{background:var(--green-50);color:var(--green-700);}
+  .o-rate.b{background:var(--blue-bg);color:var(--blue);}
+  .o-rate.v{background:#EFEAFB;color:#6D4FD0;}
+
+  /* ============ ACTIVITY TIMELINE ============ */
+  .timeline{margin-top:6px;position:relative;padding-left:6px;}
+  .tl-item{position:relative;display:flex;gap:14px;padding-bottom:18px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-rail{position:relative;flex-shrink:0;width:18px;display:flex;justify-content:center;}
+  .tl-dot{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #C4CCC0;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;}
+  .tl-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#C4CCC0;}
+  .tl-item.is-done .tl-dot{border-color:var(--green-500);}
+  .tl-item.is-done .tl-dot::after{background:var(--green-500);}
+  .tl-item.is-active .tl-dot{border-color:var(--blue);box-shadow:0 0 0 4px rgba(45,108,223,.14);}
+  .tl-item.is-active .tl-dot::after{background:var(--blue);}
+  .tl-line{position:absolute;top:16px;bottom:-2px;left:50%;width:2px;margin-left:-1px;background:var(--border);}
+  .tl-item:last-child .tl-line{display:none;}
+  .tl-body{padding-top:-1px;}
+  .tl-date{font-size:12px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;}
+  .tl-text{font-size:14px;font-weight:700;color:var(--ink);margin-top:1px;letter-spacing:-.1px;}
+
+  /* ============ APPLICATION CARDS + PROGRESS ============ */
+  .app-list{display:flex;flex-direction:column;gap:12px;}
+  .appcard{
+    border:1px solid var(--border);border-radius:15px;background:var(--surface-2);
+    padding:15px 16px;transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .appcard:hover{border-color:#D6DDCE;box-shadow:var(--shadow-sm);background:#fff;}
+  .appcard-top{display:flex;align-items:center;gap:14px;}
+  .blogo{
+    width:46px;height:46px;border-radius:12px;flex-shrink:0;background:#fff;
+    border:1px solid var(--border);box-shadow:var(--shadow-sm);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;letter-spacing:-.3px;line-height:1;text-align:center;
+  }
+  .blogo.sbi{color:#1A3E8C;} .blogo.hdfc{color:#0E5FB0;} .blogo.icici{color:#AE282C;}
+  .blogo.axis{color:#97144D;} .blogo.kotak{color:#C8202E;}
+  .ac-main{flex:1;min-width:0;}
+  .ac-title{font-weight:800;font-size:15px;letter-spacing:-.2px;}
+  .ac-sub{color:var(--ink-3);font-size:12.5px;margin-top:1px;}
+  .ac-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;}
+  .ac-date{font-size:12px;color:var(--ink-3);white-space:nowrap;}
+  .ac-progress{margin-top:14px;}
+  .stepper{display:flex;align-items:center;gap:0;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;gap:7px;}
+  .step .sdot{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;z-index:1;flex-shrink:0;
+  }
+  .step .sdot .ico{width:12px;height:12px;color:#fff;}
+  .step .slabel{font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;text-align:center;line-height:1.2;}
+  .step .sconn{position:absolute;top:11px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .step:last-child .sconn{display:none;}
+  .step.done .sdot{background:var(--green-500);border-color:var(--green-500);}
+  .step.done .sconn{background:var(--green-500);}
+  .step.done .slabel{color:var(--green-700);font-weight:700;}
+  .step.current .sdot{background:#fff;border-color:var(--blue);box-shadow:0 0 0 4px rgba(45,108,223,.13);}
+  .step.current .sdot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);}
+  .step.current .slabel{color:var(--blue);font-weight:800;}
+
+  /* ============ DOCUMENT CHECKLIST ============ */
+  .doc-check{display:flex;flex-direction:column;gap:2px;margin-top:4px;}
+  .dc-row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:1px solid var(--border-soft);}
+  .dc-row:first-child{border-top:0;}
+  .dc-tick{
+    width:26px;height:26px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--green-50);color:var(--green-600);
+  }
+  .dc-tick .ico{width:15px;height:15px;}
+  .dc-row.pending .dc-tick{background:var(--amber-bg);color:var(--amber);}
+  .dc-name{flex:1;font-size:14px;font-weight:600;color:var(--ink);}
+  .dc-row.pending .dc-name{color:var(--ink-2);}
+  .dc-state{font-size:12px;font-weight:700;color:var(--green-600);white-space:nowrap;}
+  .dc-row.pending .dc-state{color:var(--amber);}
+
+  /* ============ NOTIFICATIONS ============ */
+  .notifications-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .notifications-head h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.6px;}
+  .notifications-head p{margin:4px 0 0;color:var(--ink-2);font-size:14px;max-width:64ch;}
+  .notif-head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .notif-head-meta .status{font-size:12px;}
+  .notifications-layout{display:block;}
+  .notif-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .notif-item{
+    display:flex;align-items:flex-start;gap:14px;
+    border:1px solid var(--border);border-radius:15px;background:var(--surface);
+    padding:15px 16px;transition:background .15s,border-color .15s,box-shadow .15s;
+  }
+  .notif-item.is-unread{background:linear-gradient(180deg,#FBFDF8,#fff);border-color:#D9E8CE;box-shadow:var(--shadow-sm);}
+  .notif-item.is-hidden{display:none;}
+  .notif-ico{
+    width:42px;height:42px;border-radius:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .notif-ico .ico{width:21px;height:21px;}
+  .notif-ico.docs{background:var(--amber-bg);color:var(--amber);}
+  .notif-ico.profile{background:var(--green-50);color:var(--green-600);}
+  .notif-ico.security{background:var(--blue-bg);color:var(--blue);}
+  .notif-ico.approved{background:var(--green-50);color:var(--green-700);}
+  .notif-main{flex:1;min-width:0;}
+  .notif-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}
+  .notif-title{font-weight:800;font-size:15px;letter-spacing:-.2px;}
+  .notif-dot{width:7px;height:7px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 3px rgba(39,168,98,.13);}
+  .notif-item:not(.is-unread) .notif-dot{display:none;}
+  .notif-copy{color:var(--ink-2);font-size:13.5px;line-height:1.45;margin:0;max-width:68ch;}
+  .notif-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;}
+  .notif-time{font-size:12.5px;color:var(--ink-3);font-weight:600;}
+  .notif-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;}
+  .notif-empty{
+    display:none;text-align:center;color:var(--ink-3);font-size:14px;font-weight:600;
+    border:1px dashed var(--border);border-radius:15px;padding:24px;background:var(--surface-2);
+  }
+  .notif-empty.is-visible{display:block;}
+
+  /* ============ SHARE PROFILE ============ */
+  .share-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .share-head h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.6px;}
+  .share-head p{margin:4px 0 0;color:var(--ink-2);font-size:14px;max-width:68ch;}
+  .share-layout{display:grid;grid-template-columns:1.3fr .9fr;gap:18px;align-items:start;}
+  .share-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+  .share-field{display:flex;flex-direction:column;gap:6px;}
+  .share-label{font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:.2px;}
+  .share-input,.share-select{
+    width:100%;height:42px;border:1px solid var(--border);border-radius:11px;
+    background:#fff;color:var(--ink);font:inherit;font-weight:600;padding:0 12px;
+    outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .share-input:focus,.share-select:focus{border-color:#B8DABF;box-shadow:0 0 0 4px rgba(39,168,98,.10);}
+  .share-section-title{font-size:16px;font-weight:800;letter-spacing:-.2px;margin:0;}
+  .share-section-sub{font-size:13px;color:var(--ink-3);margin:2px 0 0;}
+  .share-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+  .share-option{
+    position:relative;display:flex;align-items:flex-start;gap:12px;
+    border:1px solid var(--border);border-radius:14px;background:var(--surface);
+    padding:13px 14px;cursor:pointer;transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .share-option:hover{border-color:#D3DFCA;background:var(--surface-2);}
+  .share-option.is-on{border-color:#B8DEC0;background:linear-gradient(180deg,#F4FBF5,#fff);box-shadow:var(--shadow-sm);}
+  .share-option input{position:absolute;opacity:0;pointer-events:none;}
+  .share-check{
+    width:22px;height:22px;border-radius:7px;border:1.5px solid #C9D2C4;background:#fff;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+  }
+  .share-check .ico{width:14px;height:14px;color:#fff;display:none;}
+  .share-option.is-on .share-check{background:var(--green-600);border-color:var(--green-600);}
+  .share-option.is-on .share-check .ico{display:block;}
+  .share-option-title{font-size:14px;font-weight:800;letter-spacing:-.1px;}
+  .share-option-sub{font-size:12.5px;color:var(--ink-3);line-height:1.35;margin-top:2px;}
+  .share-summary{display:flex;flex-direction:column;gap:14px;}
+  .share-preview{border:1px solid var(--border);border-radius:15px;background:linear-gradient(180deg,#FBFDF8,#fff);padding:16px;}
+  .share-preview-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .share-recipient{display:flex;align-items:center;gap:10px;min-width:0;}
+  .share-avatar{
+    width:42px;height:42px;border-radius:12px;background:var(--green-50);color:var(--green-700);
+    display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;
+  }
+  .share-recipient strong{display:block;font-size:14.5px;}
+  .share-recipient span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:1px;}
+  .share-visible-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .share-visible-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2);}
+  .share-visible-item .ico{width:15px;height:15px;color:var(--green-600);}
+  .share-link-box{display:none;border:1px solid #CFE9D6;background:var(--green-50);border-radius:14px;padding:14px;margin-top:14px;}
+  .share-link-box.is-visible{display:block;}
+  .share-link-label{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--green-700);}
+  .share-link-value{
+    margin-top:6px;background:#fff;border:1px solid #CFE9D6;border-radius:10px;
+    padding:10px 11px;font-size:13px;font-weight:700;color:var(--ink);word-break:break-all;
+  }
+  .share-history{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .share-history-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border-soft);}
+  .share-history-row:first-child{border-top:0;}
+  .share-history-ico{
+    width:34px;height:34px;border-radius:10px;background:var(--blue-bg);color:var(--blue);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .share-history-ico .ico{width:17px;height:17px;}
+  .share-history-main{flex:1;min-width:0;}
+  .share-history-title{font-size:13.5px;font-weight:800;}
+  .share-history-sub{font-size:12px;color:var(--ink-3);margin-top:1px;}
+  .share-history-state{font-size:12px;font-weight:800;color:var(--green-700);white-space:nowrap;}
+
+  .demo-switcher{position:fixed;right:22px;bottom:22px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+  .demo-switcher-panel{
+    display:none;min-width:230px;border:1px solid var(--border);border-radius:14px;
+    background:rgba(255,255,255,.96);box-shadow:var(--shadow-md);padding:8px;backdrop-filter:blur(10px);
+  }
+  .demo-switcher:hover .demo-switcher-panel,.demo-switcher:focus-within .demo-switcher-panel{display:flex;flex-direction:column;gap:6px;}
+  .demo-link{
+    display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+    border-radius:10px;padding:10px 11px;font-size:13px;font-weight:800;
+  }
+  .demo-link:hover,.demo-link.is-current{background:var(--surface-2);}
+  .demo-link .ico,.demo-switcher-main .ico{width:17px;height:17px;}
+  .demo-switcher-main{
+    display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;
+    padding:12px 15px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:800;
+    box-shadow:var(--shadow-md);cursor:pointer;
+  }
+
+  @media (max-width:1080px){
+    .grid-2{grid-template-columns:1fr;}
+    .cibil-body{grid-template-columns:1fr;justify-items:center;gap:18px;}
+    .insights{width:100%;max-width:420px;}
+    .cibil-idle{grid-template-columns:1fr;}
+    .ci-art{width:100%;min-height:132px;}
+    .cf-steps{grid-template-columns:1fr;}
+    .profile-frame-shell{padding:14px;}
+    .applications-head{align-items:stretch;}
+    .share-layout,.share-form-grid,.share-options{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="base" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></g>
+  </defs>
+  <symbol id="i-profile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5L21 12"/><path d="M3 16.5 12 21l9-4.5"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 12 4l8 5"/><path d="M5 9v10h14V9"/><path d="M9 19v-5h6v5"/></symbol>
+  <symbol id="i-services" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.4M12 19.1v2.4M21.5 12h-2.4M4.9 12H2.5M18.7 5.3l-1.7 1.7M7 17l-1.7 1.7M18.7 18.7 17 17M7 7 5.3 5.3"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18M6.5 14.5h4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H15"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5L21 12"/><path d="M3 16.5 12 21l9-4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4 4 10-10.5"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 10 10l4 4 6-7"/><path d="M15 7h5v5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3.5 21h17"/></symbol>
+  <symbol id="i-account" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18M6.5 14h5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4 3 7 7 8.5 4-1.5 7-4.5 7-8.5V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="6.5" rx="6" ry="2.8"/><path d="M3 6.5v5c0 1.5 2.7 2.8 6 2.8s6-1.3 6-2.8v-5"/><path d="M9 14.3v3c0 1.5 2.7 2.8 6 2.8s6-1.3 6-2.8v-5c0-1.5-2.7-2.8-6-2.8"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 13h17M12 9v11"/><path d="M12 9S10.5 4 8 5.5 9.5 9 12 9Zm0 0s1.5-5 4-3.5S14.5 9 12 9Z"/></symbol>
+
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">VM</div>
+      <div>
+        <div class="b-name">VerifyMe Global</div>
+        <div class="b-sub">NRI Identity</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-section">My Applications</p>
+      <a class="nav-item parent-open" id="appsParent"><svg class="ico"><use href="#i-apps"/></svg><span class="lbl">My Applications</span><svg class="chev"><use href="#i-chev"/></svg></a>
+      <div class="subnav open" id="appsSub">
+        <a class="sub-item active" href="#overview" data-dashboard-tab="overview"><span class="dot d-appr"></span><span class="sub-lbl">Overview</span></a>
+        <a class="sub-item" href="#applications" data-dashboard-tab="applications"><span class="dot d-prog"></span><span class="sub-lbl">In Progress</span><span class="cnt">2</span></a>
+        <a class="sub-item" href="#applications" data-dashboard-tab="applications"><span class="dot d-subm"></span><span class="sub-lbl">Submitted</span><span class="cnt">1</span></a>
+        <a class="sub-item" href="#applications" data-dashboard-tab="applications"><span class="dot d-appr"></span><span class="sub-lbl">Approved</span><span class="cnt">1</span></a>
+        <a class="sub-item" href="#applications" data-dashboard-tab="applications"><span class="dot d-canc"></span><span class="sub-lbl">Cancelled</span><span class="cnt">0</span></a>
+      </div>
+
+      <p class="nav-section">My Account</p>
+      <a class="nav-item" id="profileParent" href="#profile" data-dashboard-tab="profile">
+        <svg class="ico"><use href="#i-profile"/></svg>
+        <span class="lbl">My Profile</span>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </a>
+      <div class="subnav open" id="profileSub">
+        <a class="sub-item" href="#profile" data-dashboard-tab="profile">
+          <span class="dot d-prog"></span>
+          <span class="sub-lbl">Complete Profile</span>
+          <span class="cnt">60%</span>
+        </a>
+      </div>
+      <a class="nav-item"><svg class="ico"><use href="#i-docs"/></svg><span class="lbl">My Documents</span></a>
+
+      <p class="nav-section">Services</p>
+      <a class="nav-item"><svg class="ico"><use href="#i-services"/></svg><span class="lbl">Apply for Services</span></a>
+      <a class="nav-item" id="shareNav" href="#share" data-dashboard-tab="share"><svg class="ico"><use href="#i-share"/></svg><span class="lbl">Share My Profile</span></a>
+
+      <p class="nav-section">Account</p>
+      <a class="nav-item" id="notificationsNav" href="#notifications" data-dashboard-tab="notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="lbl">Notifications</span><span class="badge" id="notificationsBadge">3</span></a>
+      <a class="nav-item"><svg class="ico"><use href="#i-card"/></svg><span class="lbl">Subscription</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <a class="nav-item"><svg class="ico"><use href="#i-logout"/></svg><span class="lbl">Sign Out</span></a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="wrap">
+
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-head">
+          <div>
+            <div class="h-eyebrow">Welcome back, Lokesh</div>
+            <h1>Applications Overview</h1>
+            <span class="pill"><span class="blip"></span>NRI · Verified</span>
+          </div>
+          <a class="btn btn-primary"><svg class="ico"><use href="#i-plus"/></svg>New Application</a>
+        </div>
+
+        <div class="hero-complete">
+          <div class="ring" style="--p:60"><span class="tnum">60%</span></div>
+          <div class="hc-body">
+            <div class="hc-title">Unlock instant approvals</div>
+            <div class="hc-sub">You're 60% there — add your <strong>Aadhaar &amp; PAN</strong> to auto-approve across all partner banks.</div>
+          </div>
+          <a class="btn btn-dark btn-sm" href="#profile" data-dashboard-tab="profile">Complete Profile<svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+
+      <section class="dash-panel is-active" id="panel-overview" data-panel="overview" role="tabpanel">
+
+      <!-- STATS -->
+      <section class="stats">
+        <div class="card stat tint-plain">
+          <div class="s-top">
+            <span class="s-label">Total Applications</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-layers"/></svg></span>
+          </div>
+          <div class="s-num tnum">04</div>
+          <div class="s-foot"><span class="trend up"><svg class="ico"><use href="#i-trend"/></svg>+2</span>this quarter</div>
+        </div>
+        <div class="card stat tint-amber">
+          <div class="s-top">
+            <span class="s-label">In Progress</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-clock"/></svg></span>
+          </div>
+          <div class="s-num tnum">02</div>
+          <div class="s-foot"><strong style="color:var(--amber)">2 awaiting your action</strong></div>
+        </div>
+        <div class="card stat tint-green">
+          <div class="s-top">
+            <span class="s-label">Approved</span>
+            <span class="s-ico"><svg class="ico"><use href="#i-check-c"/></svg></span>
+          </div>
+          <div class="s-num tnum">01</div>
+          <div class="s-foot">last 30 days</div>
+        </div>
+      </section>
+
+      <!-- CIBIL CREDIT SCORE -->
+      <section class="card cibil" id="cibilCard" data-state="idle">
+        <div class="cibil-head">
+          <div>
+            <div class="c-eyebrow">Credit Health</div>
+            <h3>CIBIL Score</h3>
+            <div class="c-date" id="cibilDate">Not fetched yet</div>
+          </div>
+          <span class="c-delta"><svg class="ico"><use href="#i-trend"/></svg>+12 pts <span class="muted">vs last month</span></span>
+        </div>
+
+        <div class="cibil-idle">
+          <div>
+            <h4 class="ci-title">Fetch your CIBIL score</h4>
+            <p class="ci-copy">Run a soft-check preview to unlock your credit health snapshot, score insights, and eligible banking offers in this dashboard.</p>
+            <div class="ci-actions">
+              <button class="btn btn-primary" type="button" id="fetchCibilBtn"><svg class="ico"><use href="#i-shield"/></svg>Fetch score</button>
+              <span class="ci-note"><svg class="ico"><use href="#i-lock"/></svg>Demo soft check · no data is sent</span>
+            </div>
+          </div>
+          <div class="ci-art" aria-hidden="true"></div>
+        </div>
+
+        <div class="cibil-fetching" aria-live="polite">
+          <div class="cf-top">
+            <div class="cf-spinner" aria-hidden="true"></div>
+            <div>
+              <div class="cf-title">Fetching your CIBIL score...</div>
+              <div class="cf-sub">Matching PAN, identity profile, and bureau response.</div>
+            </div>
+          </div>
+          <div class="cf-steps">
+            <div class="cf-step"><span></span>Identity matched</div>
+            <div class="cf-step"><span></span>PAN verified</div>
+            <div class="cf-step"><span></span>Score response pending</div>
+          </div>
+        </div>
+
+        <div class="cibil-body cibil-ready">
+          <div class="cibil-gauge" id="cibilGauge">
+            <div class="cg-center">
+              <div class="cg-num tnum">742</div>
+              <div class="cg-band">Good</div>
+            </div>
+            <div class="cg-ends"><span>300</span><span>900</span></div>
+          </div>
+          <div class="insights">
+            <h4>Score Insights</h4>
+            <div class="ins-row"><span class="ins-name">Payment History</span><span class="ins-val exc"><svg class="ico"><use href="#i-check-c"/></svg>Excellent</span></div>
+            <div class="ins-row"><span class="ins-name">Credit Utilization</span><span class="ins-val good">Good</span></div>
+            <div class="ins-row"><span class="ins-name">Credit Mix</span><span class="ins-val good">Good</span></div>
+            <div class="ins-row"><span class="ins-name">New Credit</span><span class="ins-val good">Good</span></div>
+            <div class="ins-row"><span class="ins-name">Credit Age</span><span class="ins-val exc"><svg class="ico"><use href="#i-check-c"/></svg>Excellent</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICES -->
+      <div class="sec-head" style="margin-top:4px;">
+        <span class="sec-title">Quick Actions</span>
+      </div>
+      <section class="services">
+        <a class="card svc">
+          <div class="v-ico vc-green"><svg class="ico"><use href="#i-bank"/></svg></div>
+          <div class="v-title">Apply for Bank Loan<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">SBI, HDFC, ICICI &amp; more</div>
+        </a>
+        <a class="card svc">
+          <div class="v-ico vc-lime"><svg class="ico"><use href="#i-account"/></svg></div>
+          <div class="v-title">Open New Account<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Zero-visit opening</div>
+        </a>
+        <a class="card svc" href="#share" data-dashboard-tab="share">
+          <div class="v-ico vc-blue"><svg class="ico"><use href="#i-share"/></svg></div>
+          <div class="v-title">Share My Profile<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Secure KYC sharing</div>
+        </a>
+        <a class="card svc">
+          <div class="v-ico vc-violet"><svg class="ico"><use href="#i-shield"/></svg></div>
+          <div class="v-title">Other Services<svg class="arr"><use href="#i-arrow"/></svg></div>
+          <div class="v-sub">Insurance, Remittance</div>
+        </a>
+      </section>
+
+      <!-- LOWER SECTIONS -->
+
+          <!-- PENDING BANK REQUESTS -->
+          <section class="card card-pad">
+            <div class="sec-head" style="margin-bottom:6px;">
+              <span class="sec-title">Pending Bank Requests</span>
+              <span class="status docs"><span class="sd"></span>2 need your response</span>
+            </div>
+            <div class="req">
+              <div class="blogo sbi">SBI</div>
+              <div class="r-body">
+                <div class="r-title">SBI Home Loan — Additional Document</div>
+                <div class="r-sub">Requested: Last 3 months salary slips · App #VM-2025-0042</div>
+              </div>
+              <div class="r-due">Due in 2 days</div>
+              <a class="btn btn-primary btn-sm">Respond</a>
+            </div>
+            <div class="req">
+              <div class="blogo hdfc">HDFC</div>
+              <div class="r-body">
+                <div class="r-title">HDFC NRE Account — Verification</div>
+                <div class="r-sub">Requested: Overseas address proof re-upload</div>
+              </div>
+              <div class="r-due">Due in 5 days</div>
+              <a class="btn btn-primary btn-sm">Respond</a>
+            </div>
+          </section>
+
+          <!-- APPLICATIONS (cards + progress) -->
+          <section class="card card-pad">
+            <div class="sec-head" style="margin-bottom:12px;">
+              <span class="sec-title">My Applications</span>
+              <div class="tabs">
+                <button class="tab active">All</button>
+                <button class="tab">In Progress</button>
+                <button class="tab">Submitted</button>
+                <button class="tab">Approved</button>
+              </div>
+            </div>
+            <div class="app-list">
+
+              <!-- in progress, with stepper -->
+              <div class="appcard">
+                <div class="appcard-top">
+                  <div class="blogo sbi">SBI</div>
+                  <div class="ac-main">
+                    <div class="ac-title">State Bank of India</div>
+                    <div class="ac-sub">Home Loan</div>
+                  </div>
+                  <div class="ac-right">
+                    <span class="status prog"><span class="sd"></span>In Progress</span>
+                    <span class="ac-date">Applied 14 May 2025</span>
+                  </div>
+                </div>
+                <div class="ac-progress">
+                  <div class="stepper">
+                    <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Started</span></div>
+                    <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Submitted</span></div>
+                    <div class="step current"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Under Review</span></div>
+                    <div class="step"><span class="sdot"></span><span class="slabel">Approved</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- docs requested -->
+              <div class="appcard">
+                <div class="appcard-top">
+                  <div class="blogo hdfc">HDFC</div>
+                  <div class="ac-main">
+                    <div class="ac-title">HDFC Bank</div>
+                    <div class="ac-sub">NRE Account Opening</div>
+                  </div>
+                  <div class="ac-right">
+                    <span class="status docs"><span class="sd"></span>Docs Requested</span>
+                    <span class="ac-date">Applied 02 May 2025</span>
+                  </div>
+                </div>
+                <div class="ac-progress">
+                  <div class="stepper">
+                    <div class="step done"><span class="sdot"><svg class="ico"><use href="#i-check"/></svg></span><span class="sconn"></span><span class="slabel">Started</span></div>
+                    <div class="step current"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Submitted</span></div>
+                    <div class="step"><span class="sdot"></span><span class="sconn"></span><span class="slabel">Under Review</span></div>
+                    <div class="step"><span class="sdot"></span><span class="slabel">Approved</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- approved (collapsed, no stepper) -->
+              <div class="appcard">
+                <div class="appcard-top">
+                  <div class="blogo icici">ICICI</div>
+                  <div class="ac-main">
+                    <div class="ac-title">ICICI Bank</div>
+                    <div class="ac-sub">Personal Loan KYC</div>
+                  </div>
+                  <div class="ac-right">
+                    <span class="status appr"><span class="sd"></span>Approved</span>
+                    <span class="ac-date">Applied 18 Apr 2025</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- submitted -->
+              <div class="appcard">
+                <div class="appcard-top">
+                  <div class="blogo axis">AXIS</div>
+                  <div class="ac-main">
+                    <div class="ac-title">Axis Bank</div>
+                    <div class="ac-sub">NRI Fixed Deposit</div>
+                  </div>
+                  <div class="ac-right">
+                    <span class="status subm"><span class="sd"></span>Submitted</span>
+                    <span class="ac-date">Applied 01 Apr 2025</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+      <!-- OFFERS FOR YOU -->
+      <section class="card card-pad">
+        <div class="sec-head" style="margin-bottom:4px;">
+          <span class="sec-title">Offers For You</span>
+          <a class="sec-link">View all<svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px;">
+          <div class="offer" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;flex-direction:column;gap:12px;align-items:flex-start;">
+            <div class="o-ico g"><svg class="ico"><use href="#i-coins"/></svg></div>
+            <div class="o-body" style="width:100%;">
+              <div class="o-title">Higher FD Rates</div>
+              <div class="o-sub">HDFC Bank · Exclusive for NRIs</div>
+            </div>
+            <span class="o-rate g" style="align-self:flex-start;">Up to 7.75% p.a.</span>
+          </div>
+          <div class="offer" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;flex-direction:column;gap:12px;align-items:flex-start;">
+            <div class="o-ico b"><svg class="ico"><use href="#i-home"/></svg></div>
+            <div class="o-body" style="width:100%;">
+              <div class="o-title">NRE Home Loan</div>
+              <div class="o-sub">ICICI Bank · Special NRI rates</div>
+            </div>
+            <span class="o-rate b" style="align-self:flex-start;">Starting 8.40% p.a.</span>
+          </div>
+          <div class="offer" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;flex-direction:column;gap:12px;align-items:flex-start;">
+            <div class="o-ico v"><svg class="ico"><use href="#i-briefcase"/></svg></div>
+            <div class="o-body" style="width:100%;">
+              <div class="o-title">Wealth Management</div>
+              <div class="o-sub">Kotak · Grow &amp; protect wealth</div>
+            </div>
+            <span class="o-rate v" style="align-self:flex-start;">Know More</span>
+          </div>
+        </div>
+      </section>
+
+      </section>
+
+      <section class="dash-panel" id="panel-applications" data-panel="applications" role="tabpanel" aria-hidden="true">
+        <section class="card card-pad">
+          <div class="applications-head">
+            <div>
+              <h2>Applications</h2>
+              <p>Track every bank request, upload follow-up documents, and review approved or submitted services from one dashboard tab.</p>
+            </div>
+            <a class="btn btn-primary btn-sm"><svg class="ico"><use href="#i-plus"/></svg>New Application</a>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-title">Pending Bank Requests</span>
+            <span class="status docs"><span class="sd"></span>2 need your response</span>
+          </div>
+          <div class="req">
+            <div class="bank sbi">SBI</div>
+            <div class="r-body">
+              <div class="r-title">SBI Home Loan — Additional Document</div>
+              <div class="r-sub">Requested: Last 3 months salary slips · App #VM-2025-0042</div>
+            </div>
+            <div class="r-due">Due in 2 days</div>
+            <a class="btn btn-primary btn-sm">Respond Now</a>
+          </div>
+          <div class="req">
+            <div class="bank hdfc">HDFC</div>
+            <div class="r-body">
+              <div class="r-title">HDFC NRE Account — Verification</div>
+              <div class="r-sub">Requested: Overseas address proof re-upload</div>
+            </div>
+            <div class="r-due">Due in 5 days</div>
+            <a class="btn btn-primary btn-sm">Respond Now</a>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <span class="sec-title">Recent Applications</span>
+            <div class="tabs">
+              <button class="tab active">All</button>
+              <button class="tab">In Progress</button>
+              <button class="tab">Submitted</button>
+              <button class="tab">Approved</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bank / Institution</th><th>Service</th><th>Applied</th><th>Status</th><th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-bank">SBI</td>
+                  <td class="td-sub">Home Loan</td>
+                  <td class="td-date">14 May 2025</td>
+                  <td><span class="status prog"><span class="sd"></span>In Progress</span></td>
+                  <td style="text-align:right;"><a class="row-act">Upload Docs<svg class="ico"><use href="#i-arrow"/></svg></a></td>
+                </tr>
+                <tr>
+                  <td class="td-bank">HDFC Bank</td>
+                  <td class="td-sub">NRE Account Opening</td>
+                  <td class="td-date">02 May 2025</td>
+                  <td><span class="status docs"><span class="sd"></span>Docs Requested</span></td>
+                  <td style="text-align:right;"><a class="row-act">Respond<svg class="ico"><use href="#i-arrow"/></svg></a></td>
+                </tr>
+                <tr>
+                  <td class="td-bank">ICICI Bank</td>
+                  <td class="td-sub">Personal Loan KYC</td>
+                  <td class="td-date">18 Apr 2025</td>
+                  <td><span class="status appr"><span class="sd"></span>Approved</span></td>
+                  <td style="text-align:right;"><a class="row-act">View Certificate<svg class="ico"><use href="#i-arrow"/></svg></a></td>
+                </tr>
+                <tr>
+                  <td class="td-bank">Axis Bank</td>
+                  <td class="td-sub">NRI Fixed Deposit</td>
+                  <td class="td-date">01 Apr 2025</td>
+                  <td><span class="status subm"><span class="sd"></span>Submitted</span></td>
+                  <td style="text-align:right;"><a class="row-act">Track<svg class="ico"><use href="#i-arrow"/></svg></a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="dash-panel" id="panel-profile" data-panel="profile" role="tabpanel" aria-hidden="true">
+        <div class="profile-frame-shell">
+          <iframe class="profile-frame" id="profileFrame" src="Complete%20Your%20Profile.html?embed=1" title="Complete profile verification"></iframe>
+        </div>
+      </section>
+
+      <section class="dash-panel" id="panel-notifications" data-panel="notifications" role="tabpanel" aria-hidden="true">
+        <section class="card card-pad">
+          <div class="notifications-head">
+            <div>
+              <h2>Notifications</h2>
+              <p>Review bank requests, profile reminders, security alerts, and application status updates. Latest update: <strong>Today, 09:42 AM IST</strong>.</p>
+              <div class="notif-head-meta">
+                <span class="status docs"><span class="sd"></span><span id="notifUnreadSummary">3 unread</span></span>
+                <span class="status prog"><span class="sd"></span><span id="notifActionSummary">2 action required</span></span>
+                <span class="status subm"><span class="sd"></span>5 total</span>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" id="markAllReadBtn"><svg class="ico"><use href="#i-check-c"/></svg>Mark all read</button>
+          </div>
+        </section>
+
+        <div class="notifications-layout">
+          <section class="card card-pad">
+            <div class="sec-head" style="margin-bottom:4px;">
+              <span class="sec-title">Inbox</span>
+              <div class="tabs" id="notificationFilters">
+                <button class="tab active" type="button" data-notif-filter="all">All <span id="notifAllCount">5</span></button>
+                <button class="tab" type="button" data-notif-filter="unread">Unread <span id="notifUnreadCount">3</span></button>
+                <button class="tab" type="button" data-notif-filter="action">Action Required <span id="notifActionCount">2</span></button>
+              </div>
+            </div>
+
+            <div class="notif-list" id="notificationList">
+              <article class="notif-item is-unread" data-notif="unread action">
+                <div class="notif-ico docs"><svg class="ico"><use href="#i-docs"/></svg></div>
+                <div class="notif-main">
+                  <div class="notif-row"><span class="notif-title">HDFC requested address proof</span><span class="notif-dot"></span><span class="status docs"><span class="sd"></span>Action required</span></div>
+                  <p class="notif-copy">HDFC Bank needs your overseas address proof re-upload to continue the NRE account opening request.</p>
+                  <div class="notif-meta"><span class="notif-time">12 min ago</span><div class="notif-actions"><a class="btn btn-primary btn-sm" href="#applications" data-dashboard-tab="applications">Review request</a></div></div>
+                </div>
+              </article>
+
+              <article class="notif-item is-unread" data-notif="unread action">
+                <div class="notif-ico profile"><svg class="ico"><use href="#i-profile"/></svg></div>
+                <div class="notif-main">
+                  <div class="notif-row"><span class="notif-title">Complete your identity profile</span><span class="notif-dot"></span><span class="status prog"><span class="sd"></span>Profile 60%</span></div>
+                  <p class="notif-copy">Upload Aadhaar and PAN once to unlock instant approvals across partner banks.</p>
+                  <div class="notif-meta"><span class="notif-time">Today, 09:42 AM</span><div class="notif-actions"><a class="btn btn-primary btn-sm" href="#profile" data-dashboard-tab="profile">Complete profile</a></div></div>
+                </div>
+              </article>
+
+              <article class="notif-item is-unread" data-notif="unread">
+                <div class="notif-ico security"><svg class="ico"><use href="#i-shield"/></svg></div>
+                <div class="notif-main">
+                  <div class="notif-row"><span class="notif-title">New sign-in detected</span><span class="notif-dot"></span><span class="status subm"><span class="sd"></span>Security</span></div>
+                  <p class="notif-copy">Your account was accessed from Chrome on macOS. If this was you, no action is needed.</p>
+                  <div class="notif-meta"><span class="notif-time">Yesterday, 08:18 PM</span></div>
+                </div>
+              </article>
+
+              <article class="notif-item" data-notif="read">
+                <div class="notif-ico approved"><svg class="ico"><use href="#i-check-c"/></svg></div>
+                <div class="notif-main">
+                  <div class="notif-row"><span class="notif-title">ICICI KYC approved</span><span class="status appr"><span class="sd"></span>Approved</span></div>
+                  <p class="notif-copy">Your ICICI Bank personal loan KYC certificate is ready to view.</p>
+                  <div class="notif-meta"><span class="notif-time">18 Apr 2025</span><div class="notif-actions"><a class="row-act">View certificate<svg class="ico"><use href="#i-arrow"/></svg></a></div></div>
+                </div>
+              </article>
+
+              <article class="notif-item" data-notif="read">
+                <div class="notif-ico security"><svg class="ico"><use href="#i-bell"/></svg></div>
+                <div class="notif-main">
+                  <div class="notif-row"><span class="notif-title">CIBIL score can be fetched</span><span class="status subm"><span class="sd"></span>Credit health</span></div>
+                  <p class="notif-copy">Run a demo soft-check from Overview to preview your credit score and matched offers.</p>
+                  <div class="notif-meta"><span class="notif-time">15 Apr 2025</span><div class="notif-actions"><a class="row-act" href="#overview" data-dashboard-tab="overview">Go to overview<svg class="ico"><use href="#i-arrow"/></svg></a></div></div>
+                </div>
+              </article>
+            </div>
+            <div class="notif-empty" id="notifEmpty">No notifications match this filter.</div>
+          </section>
+        </div>
+      </section>
+
+      <section class="dash-panel" id="panel-share" data-panel="share" role="tabpanel" aria-hidden="true">
+        <section class="card card-pad">
+          <div class="share-head">
+            <div>
+              <h2>Share My Profile</h2>
+              <p>Create a secure profile link and choose exactly which verified details, documents, and checks the recipient can view.</p>
+            </div>
+            <span class="status appr"><span class="sd"></span>Consent required before sharing</span>
+          </div>
+        </section>
+
+        <div class="share-layout">
+          <section class="card card-pad">
+            <div>
+              <h3 class="share-section-title">Recipient and access</h3>
+              <p class="share-section-sub">The prototype creates a private, time-limited link. No real data is sent.</p>
+            </div>
+            <div class="share-form-grid">
+              <label class="share-field">
+                <span class="share-label">Recipient type</span>
+                <select class="share-select" id="shareRecipientType">
+                  <option>Bank / financial institution</option>
+                  <option>Employer</option>
+                  <option>Landlord</option>
+                  <option>Family member</option>
+                  <option>Other verified user</option>
+                </select>
+              </label>
+              <label class="share-field">
+                <span class="share-label">Recipient name</span>
+                <input class="share-input" id="shareRecipientName" value="HDFC Bank" placeholder="Who will receive this?" />
+              </label>
+              <label class="share-field">
+                <span class="share-label">Recipient email or ID</span>
+                <input class="share-input" id="shareRecipientContact" value="nri.kyc@hdfcbank.com" placeholder="Email or VerifyMe ID" />
+              </label>
+              <label class="share-field">
+                <span class="share-label">Access expires</span>
+                <select class="share-select" id="shareExpiry">
+                  <option>24 hours</option>
+                  <option selected>7 days</option>
+                  <option>30 days</option>
+                  <option>After first view</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <aside class="card card-pad share-summary">
+            <div class="share-preview">
+              <div class="share-preview-top">
+                <div class="share-recipient">
+                  <div class="share-avatar" id="shareAvatar">HB</div>
+                  <div>
+                    <strong id="sharePreviewName">HDFC Bank</strong>
+                    <span id="sharePreviewMeta">Bank / financial institution · expires in 7 days</span>
+                  </div>
+                </div>
+                <span class="status docs"><span class="sd"></span><span id="shareSelectedCount">6 items</span></span>
+              </div>
+              <div class="share-section-sub">Recipient can view:</div>
+              <div class="share-visible-list" id="shareVisibleList"></div>
+              <div class="share-link-box" id="shareLinkBox">
+                <div class="share-link-label">Secure share link</div>
+                <div class="share-link-value" id="shareLinkValue">verifyme.global/share/vmg-kyc-7429</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="button" id="createShareLinkBtn"><svg class="ico"><use href="#i-share"/></svg>Create secure link</button>
+            <button class="btn btn-ghost" type="button" id="copyShareLinkBtn" disabled><svg class="ico"><use href="#i-lock"/></svg>Copy link</button>
+          </aside>
+        </div>
+
+        <section class="card card-pad">
+          <div class="sec-head" style="align-items:flex-start;margin-bottom:2px;">
+            <div>
+              <span class="sec-title">Choose what they can see</span>
+              <p class="share-section-sub">Keep sensitive documents off unless the recipient actually needs them.</p>
+            </div>
+          </div>
+          <div class="share-options" id="shareItems">
+            <label class="share-option is-on">
+              <input type="checkbox" data-share-item data-label="Verified identity summary" checked />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">Verified identity summary</span><span class="share-option-sub">Name, verification status, profile completion, VerifyMe ID.</span></span>
+            </label>
+            <label class="share-option is-on">
+              <input type="checkbox" data-share-item data-label="Contact details" checked />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">Contact details</span><span class="share-option-sub">Email, phone, overseas contact preference.</span></span>
+            </label>
+            <label class="share-option is-on">
+              <input type="checkbox" data-share-item data-label="Address proof" checked />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">Address proof</span><span class="share-option-sub">Masked Aadhaar address and overseas address status.</span></span>
+            </label>
+            <label class="share-option is-on">
+              <input type="checkbox" data-share-item data-label="PAN details" checked />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">PAN details</span><span class="share-option-sub">PAN verification result and last four characters only.</span></span>
+            </label>
+            <label class="share-option is-on">
+              <input type="checkbox" data-share-item data-label="Passport document" checked />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">Passport document</span><span class="share-option-sub">Passport OCR match status and masked document preview.</span></span>
+            </label>
+            <label class="share-option is-on">
+              <input type="checkbox" data-share-item data-label="Face match and liveness" checked />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">Face match and liveness</span><span class="share-option-sub">Similarity score, liveness verdict, anti-spoofing status.</span></span>
+            </label>
+            <label class="share-option">
+              <input type="checkbox" data-share-item data-label="CIBIL score" />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">CIBIL score</span><span class="share-option-sub">Credit score and score insights after you fetch it.</span></span>
+            </label>
+            <label class="share-option">
+              <input type="checkbox" data-share-item data-label="Application history" />
+              <span class="share-check"><svg class="ico"><use href="#i-check"/></svg></span>
+              <span><span class="share-option-title">Application history</span><span class="share-option-sub">Recent partner-bank application statuses and certificates.</span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-title">Recent shares</span>
+            <a class="sec-link">View audit log<svg class="ico"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="share-history">
+            <div class="share-history-row">
+              <div class="share-history-ico"><svg class="ico"><use href="#i-bank"/></svg></div>
+              <div class="share-history-main">
+                <div class="share-history-title">SBI Home Loan Desk</div>
+                <div class="share-history-sub">Identity summary, address proof, PAN · expires tomorrow</div>
+              </div>
+              <span class="share-history-state">Active</span>
+            </div>
+            <div class="share-history-row">
+              <div class="share-history-ico"><svg class="ico"><use href="#i-shield"/></svg></div>
+              <div class="share-history-main">
+                <div class="share-history-title">ICICI KYC Review</div>
+                <div class="share-history-sub">Full KYC packet · viewed 18 Apr 2025</div>
+              </div>
+              <span class="share-history-state">Expired</span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="demo-switcher" aria-label="Demo dashboard switcher">
+  <div class="demo-switcher-panel">
+    <a class="demo-link is-current" href="user-dashboard.html"><svg class="ico"><use href="#i-profile"/></svg>User Dashboard</a>
+    <a class="demo-link" href="branch-dashboard.html"><svg class="ico"><use href="#i-services"/></svg>Bank Manager Dashboard</a>
+    <a class="demo-link" href="bank-dashboard.html"><svg class="ico"><use href="#i-bank"/></svg>Bank Admin Dashboard</a>
+  </div>
+  <button class="demo-switcher-main" type="button"><svg class="ico"><use href="#i-services"/></svg>Demo Switch</button>
+</div>
+
+<!-- ============ COMPLETE-PROFILE MODAL ============ -->
+<div class="overlay" id="profileModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <button class="m-close" id="pmClose" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="m-badge"><svg class="ico"><use href="#i-shield"/></svg></div>
+    <h2 class="m-title" id="pmTitle">Finish your identity profile</h2>
+    <p class="m-sub">Two documents stand between you and instant approvals. Upload them once — re-use everywhere.</p>
+
+    <div class="doc-list">
+      <div class="doc-row">
+        <div class="doc-tile"><svg class="ico"><use href="#i-card"/></svg></div>
+        <div class="doc-body">
+          <div class="doc-name">Aadhaar Card</div>
+          <div class="doc-meta">Front &amp; back · masked privately</div>
+        </div>
+        <span class="doc-status"><span class="sd"></span>Not uploaded</span>
+      </div>
+      <div class="doc-row">
+        <div class="doc-tile"><svg class="ico"><use href="#i-card"/></svg></div>
+        <div class="doc-body">
+          <div class="doc-name">PAN Card</div>
+          <div class="doc-meta">Front side · text auto-extracted</div>
+        </div>
+        <span class="doc-status"><span class="sd"></span>Not uploaded</span>
+      </div>
+    </div>
+
+    <div class="m-trust"><svg class="ico"><use href="#i-lock"/></svg>256-bit encrypted · shared only with your consent</div>
+
+    <a class="btn btn-primary btn-block" href="#profile" data-dashboard-tab="profile">Complete profile now<svg class="ico"><use href="#i-arrow"/></svg></a>
+    <button class="m-later" id="pmLater">I'll do this later</button>
+  </div>
+</div>
+
+<script>
+  // Build the CIBIL semicircle gauge
+  (function(){
+    var g = document.getElementById('cibilGauge');
+    if(!g) return;
+    var cx=160, cy=150, r=125, sw=24, gap=0.012;
+    var ns='http://www.w3.org/2000/svg';
+    var cols=['#E5484D','#F2851F','#EDB30A','#86C232','#1B8A50'];
+    function pt(t){ var a=(1-t)*Math.PI; return [cx+r*Math.cos(a), cy-r*Math.sin(a)]; }
+    var svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 320 166');
+    for(var i=0;i<5;i++){
+      var t0=i/5 + (i>0?gap:0), t1=(i+1)/5 - (i<4?gap:0);
+      var p0=pt(t0), p1=pt(t1);
+      var path=document.createElementNS(ns,'path');
+      path.setAttribute('d','M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A '+r+' '+r+' 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2));
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke',cols[i]);
+      path.setAttribute('stroke-width',sw);
+      path.setAttribute('stroke-linecap','round');
+      svg.appendChild(path);
+    }
+    var mt=(742-300)/600, mp=pt(mt);
+    var ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx',mp[0].toFixed(2));
+    ring.setAttribute('cy',mp[1].toFixed(2));
+    ring.setAttribute('r',13);
+    ring.setAttribute('fill','#fff');
+    ring.setAttribute('stroke','#16211B');
+    ring.setAttribute('stroke-width',4.5);
+    svg.appendChild(ring);
+    g.insertBefore(svg, g.firstChild);
+  })();
+
+  // CIBIL demo flow: fetch prompt, simulated bureau check, score reveal
+  (function(){
+    var card = document.getElementById('cibilCard');
+    if(!card) return;
+    var dateEl = document.getElementById('cibilDate');
+    var fetchBtn = document.getElementById('fetchCibilBtn');
+    var scoreEl = card.querySelector('.cg-num');
+    var timer;
+
+    function formatDate(){
+      return new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+    }
+
+    function animateScore(){
+      if(!scoreEl) return;
+      var start = 700, end = 742, frames = 18, i = 0;
+      clearInterval(animateScore._t);
+      animateScore._t = setInterval(function(){
+        i += 1;
+        var value = Math.round(start + ((end - start) * i / frames));
+        scoreEl.textContent = value;
+        if(i >= frames) clearInterval(animateScore._t);
+      }, 24);
+    }
+
+    function revealScore(){
+      card.dataset.state = 'ready';
+      if(dateEl) dateEl.textContent = 'Fetched ' + formatDate() + ' · demo bureau response';
+      animateScore();
+    }
+
+    function fetchScore(){
+      clearTimeout(timer);
+      card.dataset.state = 'fetching';
+      if(dateEl) dateEl.textContent = 'Fetching bureau response...';
+      timer = setTimeout(revealScore, 1500);
+    }
+
+    if(fetchBtn) fetchBtn.addEventListener('click', fetchScore);
+  })();
+
+  // Dashboard section switching from the left navigation
+  (function(){
+    var tabs = ['overview','applications','profile','notifications','share'];
+    var labels = {overview:'Overview', applications:'Applications', profile:'Complete Profile', notifications:'Notifications', share:'Share My Profile'};
+    var profileFrame = document.getElementById('profileFrame');
+
+    function isValid(name){ return tabs.indexOf(name) !== -1; }
+
+    function resizeProfileFrame(){
+      if(!profileFrame || !profileFrame.contentDocument) return;
+      var doc = profileFrame.contentDocument;
+      if(!doc.documentElement || !doc.body) return;
+      var height = Math.max(
+        doc.documentElement.scrollHeight,
+        doc.body.scrollHeight,
+        900
+      );
+      profileFrame.style.height = height + 'px';
+    }
+
+    function markApplicationSub(tabName){
+      var items = Array.prototype.slice.call(document.querySelectorAll('#appsSub .sub-item'));
+      if(!items.length) return;
+      items.forEach(function(item){ item.classList.remove('active'); });
+      var target = null;
+      if(tabName === 'overview'){
+        target = items.find(function(item){ return item.getAttribute('data-dashboard-tab') === 'overview'; });
+      } else if(tabName === 'applications'){
+        target = items.find(function(item){ return item.getAttribute('data-dashboard-tab') === 'applications'; });
+      }
+      if(target) target.classList.add('active');
+    }
+
+    function markProfileSub(tabName){
+      var parent = document.getElementById('profileParent');
+      var sub = document.getElementById('profileSub');
+      var profileActive = tabName === 'profile';
+      if(parent) parent.classList.toggle('parent-open', profileActive);
+      if(sub){
+        sub.classList.add('open');
+        sub.querySelectorAll('.sub-item').forEach(function(item){
+          item.classList.toggle('active', profileActive);
+        });
+      }
+    }
+
+    function markAccountNav(tabName){
+      var notifications = document.getElementById('notificationsNav');
+      if(notifications) notifications.classList.toggle('parent-open', tabName === 'notifications');
+    }
+
+    function markServiceNav(tabName){
+      var share = document.getElementById('shareNav');
+      if(share) share.classList.toggle('parent-open', tabName === 'share');
+    }
+
+    function setDashboardTab(name, updateHash){
+      if(!isValid(name)) name = 'overview';
+      document.querySelectorAll('.dash-panel').forEach(function(panel){
+        var active = panel.getAttribute('data-panel') === name;
+        panel.classList.toggle('is-active', active);
+        panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      var appsParent = document.getElementById('appsParent');
+      var appActive = name === 'overview' || name === 'applications';
+      if(appsParent) appsParent.classList.toggle('parent-open', appActive);
+      var appsSub = document.getElementById('appsSub');
+      if(appsSub) appsSub.classList.toggle('open', appActive);
+      var hero = document.querySelector('.hero');
+      if(hero) hero.classList.toggle('is-hidden', name === 'notifications' || name === 'share');
+      markApplicationSub(name);
+      markProfileSub(name);
+      markAccountNav(name);
+      markServiceNav(name);
+      if(updateHash && window.location.hash !== '#' + name){
+        history.pushState(null, '', '#' + name);
+      }
+      document.title = 'VerifyMe Global — ' + labels[name];
+      if(name === 'profile'){
+        setTimeout(resizeProfileFrame, 80);
+        setTimeout(function(){ window.scrollTo(0, 0); }, 180);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll('[data-dashboard-tab]').forEach(function(control){
+      control.addEventListener('click', function(e){
+        var target = control.getAttribute('data-dashboard-tab');
+        if(!isValid(target)) return;
+        e.preventDefault();
+        setDashboardTab(target, true);
+        var modal = document.getElementById('profileModal');
+        if(modal) modal.classList.remove('open');
+      });
+    });
+
+    if(profileFrame){
+      profileFrame.addEventListener('load', function(){
+        resizeProfileFrame();
+        if(window.location.hash === '#profile') setTimeout(function(){ window.scrollTo(0, 0); }, 120);
+        try{
+          var doc = profileFrame.contentDocument;
+          doc.addEventListener('click', function(){ setTimeout(resizeProfileFrame, 120); }, true);
+          doc.addEventListener('input', function(){ setTimeout(resizeProfileFrame, 120); }, true);
+        } catch(err){}
+      });
+      window.addEventListener('resize', resizeProfileFrame);
+    }
+
+    window.addEventListener('hashchange', function(){
+      setDashboardTab(window.location.hash.replace('#',''), false);
+    });
+
+    setDashboardTab(window.location.hash.replace('#','') || 'overview', false);
+  })();
+
+  // Sidebar: My Applications dropdown toggle + active sub-item
+  (function(){
+    var p=document.getElementById('appsParent'), s=document.getElementById('appsSub');
+    if(p && s){
+      p.addEventListener('click', function(e){
+        e.preventDefault();
+        var open=s.classList.toggle('open');
+        p.classList.toggle('parent-open', open);
+      });
+    }
+    document.querySelectorAll('#appsSub .sub-item').forEach(function(el){
+      el.addEventListener('click', function(e){
+        e.preventDefault();
+        document.querySelectorAll('#appsSub .sub-item').forEach(function(x){ x.classList.remove('active'); });
+        el.classList.add('active');
+      });
+    });
+  })();
+
+  // Tab groups (filter chips)
+  (function(){
+    document.querySelectorAll('.tabs').forEach(function(grp){
+      grp.querySelectorAll('.tab').forEach(function(t){
+        t.addEventListener('click', function(){
+          grp.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+          t.classList.add('active');
+        });
+      });
+    });
+  })();
+
+  // Notifications page filters and read-state prototype
+  (function(){
+    var filters = document.getElementById('notificationFilters');
+    var list = document.getElementById('notificationList');
+    if(!filters || !list) return;
+    var empty = document.getElementById('notifEmpty');
+    var badge = document.getElementById('notificationsBadge');
+    var unreadCount = document.getElementById('notifUnreadCount');
+    var allCount = document.getElementById('notifAllCount');
+    var actionCount = document.getElementById('notifActionCount');
+    var unreadSummary = document.getElementById('notifUnreadSummary');
+    var actionSummary = document.getElementById('notifActionSummary');
+    var markAll = document.getElementById('markAllReadBtn');
+
+    function updateUnreadCounts(){
+      var count = list.querySelectorAll('.notif-item.is-unread').length;
+      var actionTotal = list.querySelectorAll('.notif-item[data-notif*="action"]').length;
+      if(allCount) allCount.textContent = list.querySelectorAll('.notif-item').length;
+      if(unreadCount) unreadCount.textContent = count;
+      if(actionCount) actionCount.textContent = actionTotal;
+      if(unreadSummary) unreadSummary.textContent = count + (count === 1 ? ' unread' : ' unread');
+      if(actionSummary) actionSummary.textContent = actionTotal + (actionTotal === 1 ? ' action required' : ' action required');
+      if(badge){
+        badge.textContent = count;
+        badge.style.display = count ? 'flex' : 'none';
+      }
+    }
+
+    function applyFilter(name){
+      var visible = 0;
+      list.querySelectorAll('.notif-item').forEach(function(item){
+        var show = name === 'all'
+          || (name === 'unread' && item.classList.contains('is-unread'))
+          || (name === 'action' && item.getAttribute('data-notif').indexOf('action') !== -1);
+        item.classList.toggle('is-hidden', !show);
+        if(show) visible += 1;
+      });
+      if(empty) empty.classList.toggle('is-visible', visible === 0);
+    }
+
+    filters.querySelectorAll('[data-notif-filter]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        filters.querySelectorAll('.tab').forEach(function(tab){ tab.classList.remove('active'); });
+        btn.classList.add('active');
+        applyFilter(btn.getAttribute('data-notif-filter'));
+      });
+    });
+
+    if(markAll){
+      markAll.addEventListener('click', function(){
+        list.querySelectorAll('.notif-item.is-unread').forEach(function(item){
+          item.classList.remove('is-unread');
+          item.setAttribute('data-notif', item.getAttribute('data-notif').replace('unread', 'read'));
+        });
+        updateUnreadCounts();
+        var activeFilter = filters.querySelector('.tab.active');
+        applyFilter(activeFilter ? activeFilter.getAttribute('data-notif-filter') : 'all');
+      });
+    }
+
+    updateUnreadCounts();
+    applyFilter('all');
+  })();
+
+  // Share profile page prototype
+  (function(){
+    var itemsRoot = document.getElementById('shareItems');
+    if(!itemsRoot) return;
+    var recipientType = document.getElementById('shareRecipientType');
+    var recipientName = document.getElementById('shareRecipientName');
+    var recipientContact = document.getElementById('shareRecipientContact');
+    var expiry = document.getElementById('shareExpiry');
+    var avatar = document.getElementById('shareAvatar');
+    var previewName = document.getElementById('sharePreviewName');
+    var previewMeta = document.getElementById('sharePreviewMeta');
+    var visibleList = document.getElementById('shareVisibleList');
+    var selectedCount = document.getElementById('shareSelectedCount');
+    var createBtn = document.getElementById('createShareLinkBtn');
+    var copyBtn = document.getElementById('copyShareLinkBtn');
+    var linkBox = document.getElementById('shareLinkBox');
+    var linkValue = document.getElementById('shareLinkValue');
+
+    function selectedItems(){
+      return Array.prototype.slice.call(itemsRoot.querySelectorAll('[data-share-item]')).filter(function(input){
+        return input.checked;
+      });
+    }
+
+    function initials(name){
+      return (name || 'Recipient').split(/\s+/).filter(Boolean).slice(0, 2).map(function(part){
+        return part.charAt(0).toUpperCase();
+      }).join('') || 'R';
+    }
+
+    function updateSharePreview(){
+      itemsRoot.querySelectorAll('.share-option').forEach(function(option){
+        var input = option.querySelector('[data-share-item]');
+        option.classList.toggle('is-on', !!input && input.checked);
+      });
+
+      var selected = selectedItems();
+      var name = recipientName && recipientName.value.trim() ? recipientName.value.trim() : 'Recipient';
+      var type = recipientType ? recipientType.value : 'Recipient';
+      var expiryText = expiry ? expiry.value.toLowerCase() : '7 days';
+      if(avatar) avatar.textContent = initials(name);
+      if(previewName) previewName.textContent = name;
+      if(previewMeta) previewMeta.textContent = type + ' · expires in ' + expiryText;
+      if(selectedCount) selectedCount.textContent = selected.length + (selected.length === 1 ? ' item' : ' items');
+
+      if(visibleList){
+        visibleList.innerHTML = '';
+        selected.forEach(function(input){
+          var row = document.createElement('div');
+          row.className = 'share-visible-item';
+          row.innerHTML = '<svg class="ico"><use href="#i-check-c"/></svg><span></span>';
+          row.querySelector('span').textContent = input.getAttribute('data-label');
+          visibleList.appendChild(row);
+        });
+        if(!selected.length){
+          var empty = document.createElement('div');
+          empty.className = 'share-visible-item';
+          empty.innerHTML = '<svg class="ico"><use href="#i-warn"/></svg><span>Select at least one item to share</span>';
+          visibleList.appendChild(empty);
+        }
+      }
+
+      if(createBtn) createBtn.disabled = !selected.length || !(recipientName && recipientName.value.trim());
+      if(linkBox) linkBox.classList.remove('is-visible');
+      if(copyBtn){
+        copyBtn.disabled = true;
+        copyBtn.innerHTML = '<svg class="ico"><use href="#i-lock"/></svg>Copy link';
+      }
+    }
+
+    itemsRoot.querySelectorAll('.share-option').forEach(function(option){
+      option.addEventListener('click', function(e){
+        var input = option.querySelector('[data-share-item]');
+        if(!input) return;
+        e.preventDefault();
+        input.checked = !input.checked;
+        updateSharePreview();
+      });
+    });
+
+    [recipientType, recipientName, recipientContact, expiry].forEach(function(el){
+      if(el) el.addEventListener('input', updateSharePreview);
+      if(el) el.addEventListener('change', updateSharePreview);
+    });
+
+    if(createBtn){
+      createBtn.addEventListener('click', function(){
+        var selected = selectedItems();
+        if(!selected.length) return;
+        var seed = (recipientName.value || 'share').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 16) || 'recipient';
+        if(linkValue) linkValue.textContent = 'verifyme.global/share/' + seed + '-vmg-7429';
+        if(linkBox) linkBox.classList.add('is-visible');
+        if(copyBtn) copyBtn.disabled = false;
+      });
+    }
+
+    if(copyBtn){
+      copyBtn.addEventListener('click', function(){
+        if(copyBtn.disabled) return;
+        copyBtn.innerHTML = '<svg class="ico"><use href="#i-check-c"/></svg>Copied';
+      });
+    }
+
+    updateSharePreview();
+  })();
+
+  // Complete-profile modal
+  (function(){
+    var modal = document.getElementById('profileModal');
+    if(!modal) return;
+    function open(){ modal.classList.add('open'); }
+    function close(){ modal.classList.remove('open'); }
+    document.querySelectorAll('.js-open-profile').forEach(function(el){
+      el.addEventListener('click', function(e){ e.preventDefault(); open(); });
+    });
+    document.getElementById('pmClose').addEventListener('click', close);
+    document.getElementById('pmLater').addEventListener('click', close);
+    modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  })();
+</script>
+</body>
+</html>
